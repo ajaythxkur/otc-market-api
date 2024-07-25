@@ -1,0 +1,84 @@
+@host=http://localhost:8080/app
+
+@contentType=application/json
+
+/// NETWORK ///
+POST {{host}}/network/add
+Content-Type: {{contentType}}
+
+{
+    "name": "Solana",
+    "chainId": 1,
+    "isMainnet": true,
+    "icon": "solana.png",
+    "explorerUrl": "solana.explorer",
+    "url": "http://localhost:8999"
+}
+
+###
+GET {{host}}/network/get
+
+###
+GET {{host}}/network/get/66a1fdfb5290d615428e1dad
+
+###
+PUT {{host}}/network/update/66a1259cb2d0239ade3d9ee1
+Content-Type: {{contentType}}
+
+{
+    "name": "Solana",
+    "chainId": 1,
+    "isMainnet": false,
+    "icon": "solana.png",
+    "explorerUrl": "solana.explorer",
+    "url": "http://localhost:8999"
+}
+
+###
+/// NETWORK ///
+POST {{host}}/config/add
+Content-Type: {{contentType}}
+
+{
+   "networkId": "66a1fdfb5290d615428e1dad",
+   "feeWallet": "address",
+   "feeSettle": 2.5,
+   "feeCancel": 0.5,
+   "hash": "hasx.h",
+   "identifier": "config pda"
+}
+
+###
+GET {{host}}/config/get
+
+###
+GET {{host}}/config/get/66a129236dd4058e2dd7b8fa
+
+###
+PUT {{host}}/network/update/66a1259cb2d0239ade3d9ee1
+Content-Type: {{contentType}}
+
+{
+    "name": "Solana",
+    "chainId": 1,
+    "isMainnet": false,
+    "icon": "solana.png",
+    "explorerUrl": "solana.explorer",
+    "url": "http://localhost:8999"
+}
+
+###
+// Token
+POST {{host}}/token/add
+Content-Type: {{contentType}}
+
+{
+    "configId": "string",
+    "name": "Merkle trade",
+    "logo": "mkl.png",
+    "symbol": "MKL",
+    "identifier": "string",
+    "hash": "hash of the token",
+    "website": "website",
+    "twitter": "twitter"
+}
