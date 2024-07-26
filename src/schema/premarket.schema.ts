@@ -60,3 +60,8 @@ export const addOrderSchema = z.object({
     onChainId: z.string(),
     txHash: z.string(),
 })
+
+export const linkWalletSchema = z.object({
+    primaryAddress: z.string(),
+    secondaryAddress: z.string(),
+})

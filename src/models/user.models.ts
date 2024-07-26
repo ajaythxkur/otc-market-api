@@ -1,16 +1,11 @@
 import { Schema, model } from "mongoose"
 interface IUser {
-    uuid: string
     discordName: string | null
     discordId: number | null
+    discordNotification: boolean
 }
 
 const userSchema = new Schema<IUser>({
-    uuid: {
-        type: String,
-        required: [true, "UUID is required"],
-        unique: true
-    },
     discordId: {
         type: Number,
         default: null
@@ -19,6 +14,10 @@ const userSchema = new Schema<IUser>({
         type: String,
         default: null
     },
+    discordNotification: {
+        type: Boolean,
+        default: true
+    }
 }, { timestamps: true });
 
 export const User = model<IUser>("User", userSchema);
