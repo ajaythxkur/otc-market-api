@@ -1,24 +1,28 @@
 import { Schema, model } from "mongoose"
+export type OrderType = "buy" | "sell";
+export type OrderStatus = "pending" | "cancelled" | "settled" | "claimed"
 interface IOrder {
-    offerId: string 
-    buyerAddress: string 
-    sellerAddress: string
-    amount: number 
-    identifier: string
-    initialHash: string 
-    lastHash: string | null
+    offer: Schema.Types.ObjectId 
+    buyer: string,
+    seller: string,
+    amount: number,
+    orderType: OrderType,
+    status: OrderStatus,
+    onChainId: string,
+    txHash: string
 }
 
 const orderSchema = new Schema<IOrder>({
-    offerId: {
-        type: String,
-        required: [true, "Offer id is required"]
+    offer: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Offer id is required"],
+        ref: "Offer"
     },
-    buyerAddress: {
+    buyer: {
         type: String,
         required: [true, "Buyer address is required"]
     },
-    sellerAddress: {
+    seller: {
         type: String,
         required: [true, "Seller address is required"]
     },
@@ -26,18 +30,22 @@ const orderSchema = new Schema<IOrder>({
         type: Number,
         required:  [true, "Amount is required"]
     },
-    identifier: {
+    orderType: {
+        type: String,
+        required: [true, "Order type is required"]
+    },
+    status: {
+        type: String,
+        default: "pending"
+    },
+    onChainId: {
         type: String,
         required: [true, "Identifier is required"]
     },
-    initialHash: {
+    txHash: {
         type: String,
-        required: [true, "Initial hash is required"]
-    },
-    lastHash: {
-        type: String,
-        default: null
+        required: [true, "Tx hash is required"]
     }
 }, { timestamps: true });
 
-export const Order = model<IOrder>("Orders", orderSchema);
+export const Order = model<IOrder>("Order", orderSchema);

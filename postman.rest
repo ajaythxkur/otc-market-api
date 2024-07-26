@@ -148,3 +148,37 @@ PUT {{host}}/offer/cancel/66a3953bab903402067c03cc
 Content-Type: {{contentType}}
 
 
+###
+// Offer
+POST {{host}}/order/add
+Content-Type: {{contentType}}
+
+{
+    "offer": "66a3953bab903402067c03cc", 
+    "buyer": "8fchzr5ZJfM6xnhCCKVcRZ6aVo56haXgJmPq4DJpdJop",
+    "seller": "6JdksWrzE2BxwhJcKK1XP47AHpLHuMErfxyvH3BkWACo",
+    "amount": 10,
+    "orderType": "sell",
+    "status": "pending",
+    "onChainId": "order pda string",
+    "txHash": "tx hash on order"
+}
+
+###
+GET {{host}}/order/get
+
+###
+GET {{host}}/order/get/66a3d0dbde9710ed04098dca
+
+###
+PUT {{host}}/order/settle/66a3d0dbde9710ed04098dca
+Content-Type: {{contentType}}
+
+###
+PUT {{host}}/order/cancel/66a3d0dbde9710ed04098dca
+Content-Type: {{contentType}}
+
+###
+PUT {{host}}/order/claim/66a3d0dbde9710ed04098dca
+Content-Type: {{contentType}}
+

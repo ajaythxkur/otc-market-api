@@ -49,3 +49,14 @@ export const addOfferSchema = z.object({
     onChainId: z.string(),
     txHash: z.string(),
 })
+
+export const addOrderSchema = z.object({
+    offer: z.string(), 
+    buyer: z.string(),
+    seller: z.string(),
+    amount: z.number(),
+    orderType: z.string(),
+    status: z.string(),
+    onChainId: z.string(),
+    txHash: z.string(),
+})

@@ -16,4 +16,7 @@ app.use("/ex-token", exTokenRouter);
 import offerRouter from "./offer.routes";
 app.use("/offer", offerRouter);
 
+import orderRouter from "./order.routes";
+app.use("/order", orderRouter);
+
 export const appRouter = app;
