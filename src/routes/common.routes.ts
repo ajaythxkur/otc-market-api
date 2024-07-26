@@ -10,4 +10,10 @@ app.use("/config", configRouter);
 import tokenRouter from "./token.routes";
 app.use("/token", tokenRouter);
 
+import exTokenRouter from "./exToken.routes";
+app.use("/ex-token", exTokenRouter);
+
+import offerRouter from "./offer.routes";
+app.use("/offer", offerRouter);
+
 export const appRouter = app;

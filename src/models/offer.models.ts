@@ -4,22 +4,41 @@ export type OfferType = "buy" | "sell";
 export type OfferStatus = "open" | "cancelled";
 
 interface IOffer {
-    tokenId: string
+    token: Schema.Types.ObjectId
+    config: Schema.Types.ObjectId
+    network: Schema.Types.ObjectId
+    exToken: Schema.Types.ObjectId
+    userAddress: string
     usdtPrice: number
     exTokenPrice: number
     amount: number 
     filledAmount: number 
     offerType: OfferType
     status: OfferStatus
-    identifier: string 
-    initialHash: string 
-    lastHash: string | null
+    onChainId: string 
+    txHash: string 
 }
 
 const offerSchema = new Schema<IOffer>({
-    tokenId: {
-        type: String,
+    token: {
+        type: Schema.Types.ObjectId,
         required: [true, "Token id is required"]
+    },
+    config: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Config id is required"]
+    },
+    network: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Network id is required"]
+    },
+    exToken: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Ex token id is required"]
+    },
+    userAddress: {
+        type: String,
+        required: [true, "User address is required"]
     },
     usdtPrice: {
         type: Number,
@@ -45,18 +64,14 @@ const offerSchema = new Schema<IOffer>({
         type: String,
         default: "open"
     },
-    identifier: {
+    onChainId: {
         type: String,
         required: [true, "Identifier is required"]
     },
-    initialHash: {
+    txHash: {
         type: String,
         required: [true, "Initial hash is required"]
     },
-    lastHash: {
-        type: String,
-        required: [true, "Last hash is required"]
-    }
 }, { timestamps: true });
 
-export const Offer = model<IOffer>("Offers", offerSchema);
+export const Offer = model<IOffer>("Offer", offerSchema);

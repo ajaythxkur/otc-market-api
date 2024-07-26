@@ -2,30 +2,36 @@ import { Schema, model } from "mongoose"
 
 export type TokenStatus = "active" | "settle" | "cancelled";
 interface IToken {
-    configId: string
+    config: Schema.Types.ObjectId
+    network: Schema.Types.ObjectId
     name: string
     logo: string
     symbol: string
+    website: string | null 
+    twitter: string | null
     startsAt: number | null
     settleDuration: number
     tokenAddress: string | null
     settleTime: number | null
     status: TokenStatus
-    website: string | null 
-    twitter: string | null
-    identifier: string 
-    initialHash: string
-    lastHash: string | null
+    onChainId: string 
+    txHash: string
 }
 
 const tokenSchema = new Schema<IToken>({
-    configId: {
-        type: String,
-        required: [true, "Config id is required"]
+    config: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Config id is required"],
+        ref: "Config"
+    },
+    network: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Network id is required"],
+        ref: "Network"
     },
     name: {
         type: String,
-        required: [true, "Name is required"]
+        required:  [true, "Name is required"]
     },
     logo: {
         type: String,
@@ -34,6 +40,14 @@ const tokenSchema = new Schema<IToken>({
     symbol: {
         type: String,
         required:  [true, "Symbol is required"]
+    },
+    website: {
+        type: String,
+        default: null
+    },
+    twitter: {
+        type: String,
+        default: null
     },
     startsAt: {
         type: Number,
@@ -55,26 +69,14 @@ const tokenSchema = new Schema<IToken>({
         type: String,
         default: "active"
     },
-    website: {
-        type: String,
-        default: null
-    },
-    twitter: {
-        type: String,
-        default: null
-    },
-    identifier: {
+    onChainId: {
         type: String,
         required: [true, "Identifier is required"]
     },
-    initialHash: {
+    txHash: {
         type: String,
-        required: [true, "Identifier is required"]
+        required: [true, "Tx hash is required"]
     },
-    lastHash: {
-        type: String,
-        default: null
-    }
 }, { timestamps: true });
 
 export const Token = model<IToken>("Token", tokenSchema);

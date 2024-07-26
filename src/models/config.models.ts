@@ -1,15 +1,15 @@
 import { Schema, model } from "mongoose"
 interface Config {
-    networkId: Schema.Types.ObjectId
+    network: Schema.Types.ObjectId
     feeWallet: string
     feeSettle: number
     feeCancel: number
-    identifier: string
-    hash: string
+    onChainId: string
+    txHash: string
 }
 
 const configSchema = new Schema<Config>({
-    networkId: {
+    network: {
         type: Schema.Types.ObjectId,
         required: [true, "Network id is required"],
         unique: true,
@@ -27,14 +27,15 @@ const configSchema = new Schema<Config>({
         type: Number,
         required:  [true, "Fee cancel is required"]
     },
-    identifier: {
+    onChainId: {
         type: String,
-        required: [true, "Identifier is required"]
+        required: [true, "An onchain identifier is required"],
+        unique: true,
     },
-    hash: {
+    txHash: {
         type: String,
-        required: [true, "Hash is required"]
-    }
+        required: [true, "Tx hash is required"]
+    },
 }, { timestamps: true });
 
 export const Config = model<Config>("Config", configSchema);

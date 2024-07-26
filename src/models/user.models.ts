@@ -1,24 +1,15 @@
 import { Schema, model } from "mongoose"
 interface IUser {
-    solanaAddr: string | null
-    aptosAddr: string | null
-    evmAddr: string | null
-    discordId: number | null 
+    uuid: string
     discordName: string | null
+    discordId: number | null
 }
 
 const userSchema = new Schema<IUser>({
-    solanaAddr: {
+    uuid: {
         type: String,
-        default: null
-    },
-    aptosAddr: {
-        type: String,
-        default: null
-    },
-    evmAddr: {
-        type: String,
-        default: null
+        required: [true, "UUID is required"],
+        unique: true
     },
     discordId: {
         type: Number,
@@ -30,4 +21,4 @@ const userSchema = new Schema<IUser>({
     },
 }, { timestamps: true });
 
-export const User = model<IUser>("Users", userSchema);
+export const User = model<IUser>("User", userSchema);

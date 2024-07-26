@@ -1,36 +1,51 @@
 import { z } from "zod";
 
-export const addAndUpdateNetworkSchema = z.object({
+export const addNetworkSchema = z.object({
     name: z.string(),
-    chainId: z.number(),
-    isMainnet: z.boolean(),
-    icon: z.string(),
+    rpcUrl: z.string(),
     explorerUrl: z.string(),
-    url: z.string()
+    iconUrl: z.string()
 }) 
 
-export const addAndUpdateConfigSchema = z.object({
-    networkId: z.string(),
+export const updateNetworkSchema = addNetworkSchema;
+
+export const addConfigSchema = z.object({
+    network: z.string(),
     feeWallet: z.string(),
     feeSettle: z.number(),
     feeCancel: z.number(),
-    hash: z.string()
-});
+})
 
-export const addAndUpdateTokenSchema = z.object({
-    name: z.string(),
-    logo: z.string(),
-    symbol: z.string(),
-    identifier: z.string(), 
-    hash: z.string(),
-});
+export const updateConfigSchema = z.object({
+    feeWallet: z.string(),
+    feeSettle: z.number(),
+    feeCancel: z.number(),
+    txHash: z.string(),
+})
 
 export const addTokenSchema = z.object({
-    configId: z.string(),
+    config: z.string(),
     name: z.string(),
     logo: z.string(),
     symbol: z.string(),
-    identifier: z.string(), 
-    hash: z.string()
 });
 
+export const addExTokenSchema = z.object({
+    network: z.string(),
+    name: z.string(),
+    symbol: z.string(),
+    iconUrl: z.string(),
+    tokenAddress: z.string()
+});
+
+export const addOfferSchema = z.object({
+    token: z.string(),
+    exToken: z.string(),
+    userAddress: z.string(),
+    usdtPrice: z.number(),
+    exTokenPrice: z.number(),
+    amount: z.number(),
+    offerType: z.string(),
+    onChainId: z.string(),
+    txHash: z.string(),
+})

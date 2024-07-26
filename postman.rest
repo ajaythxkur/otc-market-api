@@ -2,83 +2,149 @@
 
 @contentType=application/json
 
+@adminSecret=strong
 /// NETWORK ///
 POST {{host}}/network/add
 Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
 
 {
     "name": "Solana",
-    "chainId": 1,
-    "isMainnet": true,
-    "icon": "solana.png",
-    "explorerUrl": "solana.explorer",
-    "url": "http://localhost:8999"
+    "rpcUrl": "http://localhost:8999",
+    "explorerUrl": "https://solscan.io/",
+    "iconUrl": "https://solana.com/_next/static/media/logotype.e4df684f.svg"
 }
 
 ###
 GET {{host}}/network/get
 
 ###
-GET {{host}}/network/get/66a1fdfb5290d615428e1dad
+GET {{host}}/network/get/66a32a9cbcaec75e4e987499
 
 ###
-PUT {{host}}/network/update/66a1259cb2d0239ade3d9ee1
+PUT {{host}}/network/update/66a32a9cbcaec75e4e987499
 Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
 
 {
     "name": "Solana",
-    "chainId": 1,
-    "isMainnet": false,
-    "icon": "solana.png",
-    "explorerUrl": "solana.explorer",
-    "url": "http://localhost:8999"
+    "rpcUrl": "http://localhost:8899",
+    "explorerUrl": "https://solscan.io/",
+    "iconUrl": "https://solana.com/_next/static/media/logotype.e4df684f.svg"
 }
 
 ###
 /// NETWORK ///
 POST {{host}}/config/add
 Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
 
 {
-   "networkId": "66a1fdfb5290d615428e1dad",
-   "feeWallet": "address",
+   "network": "66a32a9cbcaec75e4e987499",
+   "feeWallet": "8fchzr5ZJfM6xnhCCKVcRZ6aVo56haXgJmPq4DJpdJop",
    "feeSettle": 2.5,
-   "feeCancel": 0.5,
-   "hash": "hasx.h",
-   "identifier": "config pda"
+   "feeCancel": 0.5
 }
 
 ###
 GET {{host}}/config/get
 
 ###
-GET {{host}}/config/get/66a129236dd4058e2dd7b8fa
+GET {{host}}/config/get/66a352312d9b86dcb94a7a61
 
 ###
-PUT {{host}}/network/update/66a1259cb2d0239ade3d9ee1
+PUT {{host}}/config/update/66a352312d9b86dcb94a7a61
 Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
 
 {
-    "name": "Solana",
-    "chainId": 1,
-    "isMainnet": false,
-    "icon": "solana.png",
-    "explorerUrl": "solana.explorer",
-    "url": "http://localhost:8999"
+    "feeSettle": 2.2,
+    "feeCancel": 1.5
 }
 
 ###
 // Token
 POST {{host}}/token/add
 Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
 
 {
-    "configId": "string",
-    "name": "Merkle trade",
-    "logo": "mkl.png",
-    "symbol": "MKL",
-    "identifier": "string",
-    "hash": "hash of the token",
-    "website": "website",
-    "twitter": "twitter"
+    "config": "66a352312d9b86dcb94a7a61",
+    "name": "Borpa",
+    "logo": "https://borpatoken.com/borpa-animated-logo.gif",
+    "symbol": "BORPA",
+    "website": "https://borpatoken.com/"
 }
+
+###
+GET {{host}}/token/get
+
+###
+GET {{host}}/token/get/66a35a47a6787242e97fe5ef
+
+###
+PUT {{host}}/token/update/66a35a47a6787242e97fe5ef
+Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
+
+{
+    "symbol": "BORPU"
+}
+
+###
+// Ex token
+POST {{host}}/ex-token/add
+Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
+
+{
+    "network": "66a32a9cbcaec75e4e987499",
+    "name": "Solana",
+    "symbol": "SOL",
+    "iconUrl": "https://solana.com/_next/static/media/logotype.e4df684f.svg",
+    "tokenAddress": "So11111111111111111111111111111111111111112"
+}
+
+###
+GET {{host}}/ex-token/get
+
+###
+GET {{host}}/ex-token/get/66a38dafbdb5458fe69141ac
+
+###
+PUT {{host}}/ex-token/update/66a38dafbdb5458fe69141ac
+Content-Type: {{contentType}}
+x-admin-secret: {{adminSecret}}
+
+{
+    "symbol": "SOLU"
+}
+
+###
+// Offer
+POST {{host}}/offer/add
+Content-Type: {{contentType}}
+
+{
+    "token":"66a35a47a6787242e97fe5ef",
+    "exToken": "66a38dafbdb5458fe69141ac",
+    "userAddress": "8fchzr5ZJfM6xnhCCKVcRZ6aVo56haXgJmPq4DJpdJop",
+    "usdtPrice": 1,
+    "exTokenPrice": 0.001,
+    "amount": 10,
+    "offerType": "buy",
+    "onChainId": "this will be pda of offer",
+    "txHash": "this will be the hash on offer"
+}
+
+###
+GET {{host}}/offer/get
+
+###
+GET {{host}}/offer/get/66a3953bab903402067c03cc
+
+###
+PUT {{host}}/offer/cancel/66a3953bab903402067c03cc
+Content-Type: {{contentType}}
+
+

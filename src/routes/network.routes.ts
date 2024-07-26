@@ -1,12 +1,12 @@
 import express from "express";
 import { validateData } from "../middleware/validation.middleware";
-import { addAndUpdateNetworkSchema } from "../schema/premarket.schema";
-
+import { addNetworkSchema, updateNetworkSchema } from "../schema/premarket.schema";
+import AdminMiddleware from "../middleware/admin.middleware";
 import NetworkController from "../controllers/network.controllers";
 const networkRouter = express.Router();
 
-networkRouter.post("/add", validateData(addAndUpdateNetworkSchema), NetworkController.addNetwork);
-networkRouter.put("/update/:id", validateData(addAndUpdateNetworkSchema), NetworkController.updateNetwork);
+networkRouter.post("/add", AdminMiddleware, validateData(addNetworkSchema), NetworkController.addNetwork);
+networkRouter.put("/update/:id", AdminMiddleware, validateData(updateNetworkSchema), NetworkController.updateNetwork);
 networkRouter.get("/get", NetworkController.getAll);
 networkRouter.get("/get/:id", NetworkController.get);
 

@@ -17,8 +17,10 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 import { appRouter } from "./routes/common.routes";
+import { SOLANA_SECRET_KEY } from "./utils/env";
 app.use("/app", appRouter)
 
 app.listen(port, () => {
     console.log(`[server]: Server is running at http://localhost:${port}`);
 });
+console.log(SOLANA_SECRET_KEY.publicKey.toBase58())

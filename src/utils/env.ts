@@ -1,1 +1,6 @@
+import { getKeypairFromEnvironment } from "@solana-developers/helpers";
+
 export const MONGO_URL = process.env.MONGO_URL as string;
+export const ADMIN_SECRET = process.env.ADMIN_SECRET as string;
+export const SOLANA_SECRET_KEY = getKeypairFromEnvironment("SOLANA_SECRET_KEY");
+
