@@ -8,6 +8,8 @@ import { SolanaPremarket } from "../program/solana-premarket.program";
 import { Network } from "../models/network.models";
 import { BN } from "bn.js"
 import _ from "lodash";
+import { getTokenEmbed } from "../discord/embed";
+import { sendChannelEmbed, tokenChannelId } from "../discord/send-embed";
 class TokenController {
     static async add(req: Request, res: Response) {
         try {
@@ -26,6 +28,14 @@ class TokenController {
             }
             const token = new Token({ ...body, network: config.network, ...confirmation.data });
             await token.save();
+            const embed = getTokenEmbed({
+                name: token.name,
+                symbol: token.symbol,
+                logo: token.logo,
+                onChainId: token.onChainId,
+                chain: network.name
+            });
+            await sendChannelEmbed(embed, tokenChannelId);
             res.json({ message: "Token added successfully" })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

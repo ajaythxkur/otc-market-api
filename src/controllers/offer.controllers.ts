@@ -3,6 +3,9 @@ import { StatusCodes } from "http-status-codes";
 import { Offer } from "../models/offer.models";
 import { Token } from "../models/token.models";
 import { ExToken } from "../models/exToken.models";
+import { getNewOfferEmbed } from "../discord/embed";
+import { Network } from "../models/network.models";
+import { offerChannelId, sendChannelEmbed } from "../discord/send-embed";
 class OfferController {
     static async add(req: Request, res: Response){
         try{
@@ -11,17 +14,34 @@ class OfferController {
             if(!token){
                 throw new Error("Incorrect token id")
             };
+            const network = await Network.findById(token.network);
+            if(!network){
+                throw new Error("Incorrect network id in token")
+            }
             const exToken = await ExToken.findById(body.exToken);
             if(!exToken){
                 throw new Error("Incorrect ex token id")
             }
+
             const remaining = {
                 config: token.config,
                 network: token.network,
-
             }
             const offer = new Offer({...body, ...remaining });
             await offer.save();
+            const embed = getNewOfferEmbed({
+                offerType: offer.offerType,
+                usdtPrice: offer.usdtPrice,
+                amount: offer.amount,
+                exTokenSymbol: exToken.symbol,
+                onChainId: offer.onChainId,
+                txHash: offer.txHash,
+                token: body.token,
+                logo: token.logo,
+                explorerUrl: network.explorerUrl,
+                symbol: token.symbol
+            });
+            await sendChannelEmbed(embed, offerChannelId);
             res.json({ message: "Offer created successfully" })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

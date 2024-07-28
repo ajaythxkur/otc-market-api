@@ -126,15 +126,15 @@ POST {{host}}/offer/add
 Content-Type: {{contentType}}
 
 {
-    "token":"66a35a47a6787242e97fe5ef",
+    "token":"66a4e6508d3449648406bcb1",
     "exToken": "66a38dafbdb5458fe69141ac",
     "userAddress": "8fchzr5ZJfM6xnhCCKVcRZ6aVo56haXgJmPq4DJpdJop",
     "usdtPrice": 1,
     "exTokenPrice": 0.001,
     "amount": 10,
     "offerType": "buy",
-    "onChainId": "this will be pda of offer",
-    "txHash": "this will be the hash on offer"
+    "onChainId": "thiswillbepdaofoffer",
+    "txHash": "txhash"
 }
 
 ###
