@@ -11,4 +11,7 @@ tokenRouter.put("/update/:id", AdminMiddleware, TokenController.update);
 tokenRouter.get("/get", TokenController.getAll);
 tokenRouter.get("/get/:id", TokenController.get);
 
+tokenRouter.get("/trending", TokenController.getTrending);
+tokenRouter.get("/info/:id", TokenController.getTokenInfo)
+
 export default tokenRouter;

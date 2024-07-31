@@ -65,7 +65,14 @@ class OfferController {
 
     static async getAll(req: Request, res: Response){
         try{
-           const offers = await Offer.find().populate("token").populate("network");
+            const condition: { [key: string]: any } = {};
+            if (req.query.token) {
+              condition.token = req.query.token;
+            }
+            if(req.query.status){
+                condition.status = req.query.status;
+            }
+           const offers = await Offer.find(condition, "token network exToken config userAddress usdtPrice exTokenPrice amount filledAmount offerType status onChainId txHash createdAt").populate("network").populate("exToken");
            res.json({ message: "All offers fetched successfully", data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

@@ -77,18 +77,18 @@ x-admin-secret: {{adminSecret}}
 }
 
 ###
-GET {{host}}/token/get
+GET {{host}}/token/get?status=ended
 
 ###
 GET {{host}}/token/get/66a35a47a6787242e97fe5ef
 
 ###
-PUT {{host}}/token/update/66a35a47a6787242e97fe5ef
+PUT {{host}}/token/update/66a4e6508d3449648406bcb1
 Content-Type: {{contentType}}
 x-admin-secret: {{adminSecret}}
 
 {
-    "symbol": "BORPU"
+    "status": "ended"
 }
 
 ###
@@ -126,13 +126,13 @@ POST {{host}}/offer/add
 Content-Type: {{contentType}}
 
 {
-    "token":"66a4e6508d3449648406bcb1",
+    "token":"66a35a47a6787242e97fe5ef",
     "exToken": "66a38dafbdb5458fe69141ac",
     "userAddress": "8fchzr5ZJfM6xnhCCKVcRZ6aVo56haXgJmPq4DJpdJop",
-    "usdtPrice": 1,
+    "usdtPrice": 2,
     "exTokenPrice": 0.001,
-    "amount": 10,
-    "offerType": "buy",
+    "amount": 90,
+    "offerType": "sell",
     "onChainId": "thiswillbepdaofoffer",
     "txHash": "txhash"
 }
@@ -182,3 +182,8 @@ Content-Type: {{contentType}}
 PUT {{host}}/order/claim/66a3d0dbde9710ed04098dca
 Content-Type: {{contentType}}
 
+###
+GET {{host}}/token/trending?status=ended
+
+###
+GET {{host}}/token/info/66a35a47a6787242e97fe5ef

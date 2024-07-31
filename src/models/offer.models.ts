@@ -17,6 +17,7 @@ interface IOffer {
     status: OfferStatus
     onChainId: string 
     txHash: string 
+    createdAt: Date
 }
 
 const offerSchema = new Schema<IOffer>({
