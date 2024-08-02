@@ -14,4 +14,5 @@ tokenRouter.get("/get/:id", TokenController.get);
 tokenRouter.get("/trending", TokenController.getTrending);
 tokenRouter.get("/info/:id", TokenController.getTokenInfo)
 
+tokenRouter.get("/premarket", TokenController.getTokens);
 export default tokenRouter;

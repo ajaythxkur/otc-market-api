@@ -12,15 +12,14 @@ app.use(helmet());
 connectDB();
 const port = process.env.PORT || 8080;
 
+import "./scheduler/exTokenPrices";
 app.get("/", (_req: Request, res: Response) => {
     res.send("Legends Trade");
 });
 
 import { appRouter } from "./routes/common.routes";
-import { SOLANA_SECRET_KEY } from "./utils/env";
 app.use("/app", appRouter)
 
 app.listen(port, () => {
     console.log(`[server]: Server is running at http://localhost:${port}`);
 });
-console.log(SOLANA_SECRET_KEY.publicKey.toBase58())

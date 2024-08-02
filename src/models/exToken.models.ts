@@ -1,11 +1,13 @@
 import { Schema, model } from "mongoose"
 
 interface IExToken {
-    network: Schema.Types.ObjectId,
-    name: string,
-    symbol: string,
-    iconUrl: string,
+    network: Schema.Types.ObjectId
+    name: string
+    symbol: string
+    iconUrl: string
     tokenAddress: string
+    pricePerUsdt: number
+    tokenDecimals: number
 }
 
 const exTokenSchema = new Schema<IExToken>({
@@ -27,7 +29,16 @@ const exTokenSchema = new Schema<IExToken>({
     },
     tokenAddress: {
         type: String,
-        required: [true, "Token name is required"]
+        required: [true, "Token name is required"],
+        unique: true
+    },
+    pricePerUsdt: {
+        type: Number,
+        default: 0,
+    },
+    tokenDecimals: {
+        type: Number,
+        required: [true, "Token decimals required"]
     }
 }, { timestamps: true });
 

@@ -35,7 +35,8 @@ export const addExTokenSchema = z.object({
     name: z.string(),
     symbol: z.string(),
     iconUrl: z.string(),
-    tokenAddress: z.string()
+    tokenAddress: z.string(),
+    tokenDecimals: z.number()
 });
 
 export const addOfferSchema = z.object({

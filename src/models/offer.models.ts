@@ -14,6 +14,7 @@ interface IOffer {
     amount: number 
     filledAmount: number 
     offerType: OfferType
+    isFullMatch: boolean
     status: OfferStatus
     onChainId: string 
     txHash: string 
@@ -60,6 +61,10 @@ const offerSchema = new Schema<IOffer>({
     offerType: {
         type: String,
         required:  [true, "Offer type is required"]
+    },
+    isFullMatch: {
+        type: Boolean,
+        default: false
     },
     status: {
         type: String,

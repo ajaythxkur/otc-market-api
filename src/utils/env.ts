@@ -5,3 +5,4 @@ export const ADMIN_SECRET = process.env.ADMIN_SECRET as string;
 export const SOLANA_SECRET_KEY = getKeypairFromEnvironment("SOLANA_SECRET_KEY");
 export const FRONTEND_URI = process.env.FRONTEND_URI as string;
 export const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN as string;
+export const HELLO_MOON_BEARER = process.env.HELLO_MOON_BEARER as string;

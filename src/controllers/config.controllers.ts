@@ -24,7 +24,6 @@ class ConfigController {
                 throw new Error(confirmation.error)
             }
             Object.assign(data, { network: exists.id, ...confirmation.data });
-            console.log(data);
             const config = new Config(data);
             await config.save();
             res.json({ message: "Config added successfully" })
@@ -59,7 +58,7 @@ class ConfigController {
 
     static async getAll(req: Request, res: Response) {
         try {
-            const config = await Config.find({}, "feeWallet feeSettle feeCancel onChainId txHash network").populate("network", "name rpcUrl explorerUrl iconUrl");
+            const config = await Config.find();
             res.json({ message: "All config fetched successfully", data: config })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -69,7 +68,7 @@ class ConfigController {
     static async get(req: Request, res: Response) {
         try {
             const id = req.params.id;
-            const config = await Config.findOne({ _id: id }, "feeWallet feeSettle feeCancel onChainId txHash network").populate("network", "name rpcUrl explorerUrl iconUrl");
+            const config = await Config.findOne({ _id: id });
             if(!config){
                 throw new Error("Incorrect config id")
             }

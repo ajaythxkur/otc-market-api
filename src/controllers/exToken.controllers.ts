@@ -37,7 +37,12 @@ class ExTokenController {
 
     static async getAll(req: Request, res: Response) {
         try {
-            const config = await ExToken.find().populate("network", "name rpcUrl explorerUrl iconUrl");
+            const { network } = req.query;
+            const condition: { [key: string]: any } = {};
+            if(network){
+                condition.network = network;
+            }
+            const config = await ExToken.find();
             res.json({ message: "All ex token fetched successfully", data: config })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -47,7 +52,7 @@ class ExTokenController {
     static async get(req: Request, res: Response) {
         try {
             const id = req.params.id;
-            const config = await ExToken.findOne({ _id: id }).populate("network", "name rpcUrl explorerUrl iconUrl");
+            const config = await ExToken.findOne({ _id: id });
             if(!config){
                 throw new Error("Incorrect ex token id")
             }

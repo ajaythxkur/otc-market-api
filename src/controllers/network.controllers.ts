@@ -29,7 +29,7 @@ class NetworkController {
 
     static async getAll(req: Request, res: Response) {
         try {
-            const network = await Network.find({}, "_id name rpcUrl explorerUrl iconUrl");
+            const network = await Network.find();
             res.json({ message: "All network fetched successfully", data: network })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -39,7 +39,7 @@ class NetworkController {
     static async get(req: Request, res: Response) {
         try {
             const id = req.params.id;
-            const network = await Network.findOne({ _id: id }, "_id name rpcUrl explorerUrl iconUrl");
+            const network = await Network.findOne({ _id: id });
             if(!network){
                 throw new Error("Incorrect network id")
             }
