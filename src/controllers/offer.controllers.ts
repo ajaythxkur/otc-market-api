@@ -95,7 +95,7 @@ class OfferController {
     static async getTokenOffer(req: Request, res: Response) {
         try{
             const { token, status } = req.query;
-            const offers = await Offer.find({ token, status }, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" })
+            const offers = await Offer.find({ token, status }, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" })
             res.json({ data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

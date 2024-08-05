@@ -10,4 +10,6 @@ networkRouter.put("/update/:id", AdminMiddleware, validateData(updateNetworkSche
 networkRouter.get("/get", NetworkController.getAll);
 networkRouter.get("/get/:id", NetworkController.get);
 
+// Common routes
+networkRouter.get("/all-network", NetworkController.getAllNetwork);
 export default networkRouter;
