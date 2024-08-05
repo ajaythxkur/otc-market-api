@@ -72,7 +72,7 @@ class OfferController {
             if(req.query.status){
                 condition.status = req.query.status;
             }
-           const offers = await Offer.find(condition, "token network exToken config userAddress usdtPrice exTokenPrice amount filledAmount offerType status onChainId txHash createdAt").populate("network").populate("exToken");
+           const offers = await Offer.find(condition)
            res.json({ message: "All offers fetched successfully", data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -87,6 +87,16 @@ class OfferController {
                 throw new Error("Incorrect offer id")
             };
             res.json({ message: "Offer fetched successfully", data: offer })
+        }catch(error: any){
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
+    static async getTokenOffer(req: Request, res: Response) {
+        try{
+            const { token, status } = req.query;
+            const offers = await Offer.find({ token, status }, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" })
+            res.json({ data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }

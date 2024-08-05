@@ -11,8 +11,11 @@ tokenRouter.put("/update/:id", AdminMiddleware, TokenController.update);
 tokenRouter.get("/get", TokenController.getAll);
 tokenRouter.get("/get/:id", TokenController.get);
 
-tokenRouter.get("/trending", TokenController.getTrending);
-tokenRouter.get("/info/:id", TokenController.getTokenInfo)
+// premarket routes
+tokenRouter.get("/new-listing", TokenController.getNewListing);
+tokenRouter.get("/trending", TokenController.getTrendingToken);
+tokenRouter.get("/hot", TokenController.getHotToken);
+tokenRouter.get("/detailed", TokenController.getDetailedToken);
+tokenRouter.get("/detailed/:id", TokenController.getDetailedTokenById);
 
-tokenRouter.get("/premarket", TokenController.getTokens);
 export default tokenRouter;

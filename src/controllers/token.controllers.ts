@@ -154,10 +154,10 @@ class TokenController {
     try {
       const { status, network } = req.query;
       const condition: { [key: string]: any } = {};
-      if(status){
+      if (status) {
         condition.status = status
       }
-      if(network){
+      if (network) {
         condition.network = network;
       }
       const token = await Token.find(condition);
@@ -180,10 +180,156 @@ class TokenController {
     }
   }
 
-  static async getTrending(req: Request, res: Response) {
+  static async getNewListing(_req: Request, res: Response) {
+    try {
+      const tokens = await Token.find({}, "_id name logo symbol").sort({ createdAt: -1 }).populate("network", "_id name iconUrl");
+      res.json({ data: tokens })
+    } catch (error: any) {
+      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+    }
+  }
+
+  static async getTrendingToken(_req: Request, res: Response) {
+    try {
+      const tokens = await Token.aggregate([
+        {
+          $lookup: {
+            from: "offers",
+            localField: "_id",
+            foreignField: "token",
+            as: "offers"
+          }
+        },
+        {
+          $addFields: {
+            lastPrice: {
+              $ifNull: [
+                {
+                  $arrayElemAt: [
+                    { $slice: ["$offers.usdtPrice", -1] },
+                    0
+                  ]
+                },
+                0
+              ]
+            },
+            volAll: {
+              $ifNull: [
+                {
+                  $sum: "$offers.usdtPrice"
+                },
+                0
+              ]
+            }
+          }
+        },
+        {
+          $sort: {
+            volAll: -1
+          }
+        },
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            logo: 1,
+            symbol: 1,
+            lastPrice: 1,
+            volAll: 1
+          }
+        }
+      ])
+      res.json({ data: tokens })
+    } catch (error: any) {
+      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+    }
+  }
+
+  static async getHotToken(_req: Request, res: Response) {
+    try {
+      const tokens = await Token.aggregate([
+        {
+          $match: {
+            status: "active"
+          }
+        },
+        {
+          $lookup: {
+            from: "offers",
+            localField: "_id",
+            foreignField: "token",
+            as: "offers"
+          }
+        },
+        {
+          $addFields: {
+            lastPrice: {
+              $ifNull: [
+                {
+                  $arrayElemAt: [
+                    { $slice: ["$offers.usdtPrice", -1] },
+                    0
+                  ]
+                },
+                0
+              ]
+            },
+            volAll: {
+              $ifNull: [
+                {
+                  $sum: "$offers.usdtPrice"
+                },
+                0
+              ]
+            },
+            vol24h: {
+              $let: {
+                vars: {
+                  last24hOffers: {
+                    $filter: {
+                      input: "$offers",
+                      as: "offer",
+                      cond: { $gt: ["$$NOW", { $subtract: ["$$offer.createdAt", 24 * 60 * 60 * 1000] }] }
+                    }
+                  }
+                },
+                in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
+              }
+            },
+            vol24hChange: {
+              $ifNull: [
+                { $divide: [{ $subtract: ["$volAll", "$vol24h"] }, "$vol24h"] },
+                0
+              ]
+            }
+          }
+        },
+        {
+          $sort: {
+            volAll: -1
+          }
+        },
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            logo: 1,
+            symbol: 1,
+            lastPrice: 1,
+            vol24hChange: 1,
+          }
+        }
+      ])
+      res.json({ data: tokens })
+    } catch (error: any) {
+      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+    }
+  }
+
+  static async getDetailedToken(req: Request, res: Response) {
     try {
       const status = req.query.status ?? "active";
-      const activeTokensByNumberOfOffers = await Token.aggregate([
+      const tokens = await Token.aggregate([
         {
           $match: {
             status,
@@ -191,328 +337,201 @@ class TokenController {
         },
         {
           $lookup: {
-            from: 'offers',
-            localField: '_id',
-            foreignField: 'token',
-            as: 'offers'
+            from: "offers",
+            localField: "_id",
+            foreignField: "token",
+            as: "offers"
           }
         },
         {
           $addFields: {
-            offers: {
-              $filter: {
-                input: '$offers',
-                as: 'offer',
-                cond: {
-                  $gte: ['$$offer.createdAt', new Date(Date.now() - 24 * 60 * 60 * 1000)]
-                }
-              }
-            }
-          }
-        },
-        {
-          $addFields: {
-            vol24h: {
-              $sum: {
-                $map: {
-                  input: '$offers',
-                  as: 'offer',
-                  in: { $multiply: ['$$offer.usdtPrice', '$$offer.amount'] }
-                }
-              }
-            },
-          }
-        },
-        {
-          $addFields: {
-            settleEndsAt: {
-              $cond: {
-                if: { $eq: ['$settleTime', null] },
-                then: null,
-                else: { $add: ['$settleTime', '$settleDuration'] }
-              }
-            }
-          }
-        },
-        {
-          $addFields: {
-            tempSettleEnds: {
-              $cond: {
-                if: { $eq: ['$startsAt', null] },
-                then: null,
-                else: { $add: ['$startsAt', '$settleDuration'] }
-              }
-            }
-          }
-        },
-        {
-          $addFields: {
-            volumeAll: {
-              $sum: {
-                $map: {
-                  input: '$offers',
-                  as: 'offer',
-                  in: { $multiply: ['$$offer.usdtPrice', '$$offer.amount'] }
-                }
-              }
-            }
-          }
-        },
-        {
-          $unwind: {
-            path: '$offers',
-            preserveNullAndEmptyArrays: true
-          }
-        },
-        {
-          $sort: {
-            'offers.createdAt': -1 // Sort offers by createdAt date in descending order
-          }
-        },
-        
-        {
-          $group: {
-            _id: '$_id',
-            name: { $first: '$name' },
-            logo: { $first: '$logo' },
-            symbol: { $first: '$symbol' },
-            status: { $first: '$status' },
-            vol24h: { $first: '$vol24h' },
-            lastPrice: { $first: '$offers.usdtPrice' },
-            settleEndsAt: { $first: '$settleEndsAt' },
-            volumeAll: { $first: '$volumeAll' },
-            offers: { $push: '$offers' },
-            secondLastPrice: { $first: { $arrayElemAt: ['$offers.usdtPrice', 1] } },
-            tempSettleStarts: { $first: '$startsAt' },
-            tempSettleEnds: { $first: '$tempSettleEnds' },
-          }
-        },
-        {
-          $addFields: {
-            priceChange: {
-              $cond: {
-                if: { $gte: [{ $size: '$offers' }, 2] },
-                then: { $subtract: ['$lastPrice', '$secondLastPrice'] },
-                else: 0
-              }
-            }
-          }
-        },
-        {
-          $addFields: {
-            vol24hChange: {
-              $cond: {
-                if: { $gte: [{ $size: '$offers' }, 2] },
-                then: {
-                  $subtract: [
-                    { $multiply: [{ $arrayElemAt: ['$offers.0.usdtPrice', 0] }, { $arrayElemAt: ['$offers.0.amount', 0] }] },
-                    { $multiply: [{ $arrayElemAt: ['$offers.1.usdtPrice', 1] }, { $arrayElemAt: ['$offers.1.amount', 1] }] }
+            lastPrice: {
+              $ifNull: [
+                {
+                  $arrayElemAt: [
+                    { $slice: ["$offers.usdtPrice", -1] },
+                    0
                   ]
                 },
-                else: 0
-              }
-            }
-          }
-        },
-        {
-          $sort: {
-            vol24h: -1
-          }
-        },
-        {
-          $project: {
-            name: 1,
-            logo: 1,
-            symbol: 1,
-            status: 1,
-            numberOfOffers: 1,
-            vol24h: 1,
-            lastPrice: 1,
-            settleEndsAt: 1,
-            volumeAll: 1,
-            priceChange: 1,
-            vol24hChange: 1,
-            tempSettleStarts: 1,
-            tempSettleEnds: 1
-          }
-        }
-      ]);
-
-      res.json({ message: "Token fetched successfully", data: activeTokensByNumberOfOffers })
-    } catch (error: any) {
-      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
-    }
-  }
-
-  static async getTokenInfo(req: Request, res: Response) {
-    try {
-      const id = req.params.id;
-      const token = await Token.findOne({ _id: id });
-      if (!token) {
-        throw new Error("Incorrect token id")
-      }
-      const offers = await Offer.find({ token: token.id });
-      const recentOffers = _.filter(offers, offer => offer.createdAt >= new Date(Date.now() - 24 * 60 * 60 * 1000));
-      const vol24h = _.reduce(recentOffers, (sum, offer) => sum + (offer.usdtPrice * offer.amount), 0);
-      const volumeAll = _.reduce(offers, (sum, offer) => sum + (offer.usdtPrice * offer.amount), 0);
-      offers.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-      const lastPrice = offers.length > 0 ? offers[0].usdtPrice : 0;
-      const secondLastPrice = offers.length > 1 ? offers[1].usdtPrice : 0;
-      const priceChange = offers.length > 1 ? lastPrice - secondLastPrice : 0;
-      const vol24hChange = offers.length > 1
-        ? (offers[0].usdtPrice * offers[0].amount) - (offers[1].usdtPrice * offers[1].amount)
-        : 0;
-      const settleEndsAt = token.settleTime ? new Date(token.settleTime + token.settleDuration) : null;
-      const tokenData = {
-        name: token.name,
-        logo: token.logo,
-        symbol: token.symbol,
-        status: token.status,
-        vol24h,
-        lastPrice,
-        priceChange,
-        vol24hChange,
-        volumeAll,
-        settleEndsAt,
-        tempSettleStarts: token.startsAt,
-      }
-
-      res.json({ message: "Token fetched successfully", data: tokenData })
-    } catch (error: any) {
-      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
-    }
-  }
-
-  static async getTokens(req: Request, res: Response) {
-    try {
-      const condition = { status: "active" };
-      let limit = 20;
-      if (req.query.limit) {
-        limit = Number(req.query.limit)
-      }
-      if (req.query.status) {
-        condition.status = req.query.status.toString()
-      }
-      const tokens = await Token.aggregate([
-        { $match: condition },
-        { $sample: { size: limit } },
-        {
-          $lookup: {
-            from: "networks",
-            localField: "network",
-            foreignField: "_id",
-            as: "network",
-          }
-        },
-        { $unwind: '$network' },
-        {
-          $lookup: {
-            from: 'offers',
-            localField: '_id',
-            foreignField: 'token',
-            as: 'offers'
-          }
-        },
-        {
-          $addFields: {
+                0
+              ]
+            },
+            lastPriceChange: {
+              $ifNull: [
+                { $divide: [{ $subtract: ["$lastPrice", { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] }, { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] },
+                0
+              ]
+            },
             volAll: {
-              $sum: {
-                $map: {
-                  input: '$offers',
-                  as: 'offer',
-                  in: { $multiply: ['$$offer.usdtPrice', '$$offer.amount'] }
-                }
-              }
-            },
-            last24hOffers: {
-              $filter: {
-                input: '$offers',
-                as: 'offer',
-                cond: {
-                  $gte: ['$$offer.createdAt', new Date(Date.now() - 24 * 60 * 60 * 1000)]
-                }
-              }
-            },
-            recentOffers: {
-              $sortArray: {
-                input: '$offers',
-                sortBy: { createdAt: -1 }
-              }
+              $ifNull: [
+                {
+                  $sum: "$offers.usdtPrice"
+                },
+                0
+              ]
             },
             vol24h: {
-              $sum: {
-                $map: {
-                  input: '$last24hOffers',
-                  as: 'offer',
-                  in: { $multiply: ['$$offer.usdtPrice', '$$offer.amount'] }
-                }
+              $let: {
+                vars: {
+                  last24hOffers: {
+                    $filter: {
+                      input: "$offers",
+                      as: "offer",
+                      cond: { $gt: ["$$NOW", { $subtract: ["$$offer.createdAt", 24 * 60 * 60 * 1000] }] }
+                    }
+                  }
+                },
+                in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
               }
+            },
+            vol24hChange: {
+              $ifNull: [
+                { $divide: [{ $subtract: ["$volAll", "$vol24h"] }, "$vol24h"] },
+                0
+              ]
+            },
+            settleStartsAt: {
+              $ifNull: [
+                { $first: "$settleStarts" },
+                null
+              ]
+            },
+            settleEndsAt: {
+              $ifNull: [
+                { $add: ["$settleStartsAt", "$settleDuration"] },
+                null
+              ]
             }
-          }
-        },
-        {
-          $addFields: {
-            endingAt: {
-              $cond: {
-                if: { $eq: ['$settleTime', null] },
-                then: null,
-                else: { $add: ['$settleTime', '$settleDuration'] }
-              }
-            }
-          }
-        },
-        {
-          $addFields: {
-            settleEnds: {
-              $cond: {
-                if: { $eq: ['$startsAt', null] },
-                then: null,
-                else: { $add: ['$startsAt', '$settleDuration'] }
-              }
-            }
-          }
-        },
-        {
-          $group: {
-            _id: '$_id',
-            name: { $first: '$name'},
-            logo: { $first: '$logo'},
-            symbol: { $first: '$symbol'},
-            status: { $first: '$status'},
-            network: { $first: '$network'},
-            volAll: { $first: '$volAll'},
-            vol24h: { $first: '$vol24h'},
-            lastPrice: { $first: { $arrayElemAt: ['$recentOffers.usdtPrice', 0] } },
-            startingAt: { $first: '$startsAt' },
-            endingAt: { $first: '$endingAt' },
-            settleEnds: { $first: '$settleEnds' }
           }
         },
         {
           $project: {
+            _id: 1,
             name: 1,
             logo: 1,
             symbol: 1,
-            status: 1,
-            'network._id': 1,
-            'network.name': 1,
-            'network.rpcUrl': 1,
-            'network.explorerUrl': 1,
-            'network.iconUrl': 1,
+            lastPrice: 1,
+            lastPriceChange: 1,
             volAll: 1,
             vol24h: 1,
-            lastPrice: 1, 
-            startingAt: 1,
-            endingAt: 1,
-            settleEnds: 1
+            vol24hChange: 1,
+            settleStartsAt: 1,
+            settleEndsAt: 1,
+            settleTime: 1,
+            website: 1,
+            twitter: 1,
           }
         }
-      ]);
-      res.json({ message: "Token fetched successfully", data: tokens })
+      ])
+      res.json({ data: tokens })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
     }
   }
+
+  static async getDetailedTokenById(req: Request, res: Response){
+    try {
+      const id = req.params.id;
+      const tokens = await Token.aggregate([
+        {
+          $match: {
+            _id: new mongoose.Types.ObjectId(id),
+          }
+        },
+        {
+          $lookup: {
+            from: "offers",
+            localField: "_id",
+            foreignField: "token",
+            as: "offers"
+          }
+        },
+        {
+          $addFields: {
+            lastPrice: {
+              $ifNull: [
+                {
+                  $arrayElemAt: [
+                    { $slice: ["$offers.usdtPrice", -1] },
+                    0
+                  ]
+                },
+                0
+              ]
+            },
+            lastPriceChange: {
+              $ifNull: [
+                { $divide: [{ $subtract: ["$lastPrice", { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] }, { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] },
+                0
+              ]
+            },
+            volAll: {
+              $ifNull: [
+                {
+                  $sum: "$offers.usdtPrice"
+                },
+                0
+              ]
+            },
+            vol24h: {
+              $let: {
+                vars: {
+                  last24hOffers: {
+                    $filter: {
+                      input: "$offers",
+                      as: "offer",
+                      cond: { $gt: ["$$NOW", { $subtract: ["$$offer.createdAt", 24 * 60 * 60 * 1000] }] }
+                    }
+                  }
+                },
+                in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
+              }
+            },
+            vol24hChange: {
+              $ifNull: [
+                { $divide: [{ $subtract: ["$volAll", "$vol24h"] }, "$vol24h"] },
+                0
+              ]
+            },
+            settleStartsAt: {
+              $ifNull: [
+                { $first: "$settleStarts" },
+                null
+              ]
+            },
+            settleEndsAt: {
+              $ifNull: [
+                { $add: ["$settleStartsAt", "$settleDuration"] },
+                null
+              ]
+            }
+          }
+        },
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            logo: 1,
+            symbol: 1,
+            lastPrice: 1,
+            lastPriceChange: 1,
+            volAll: 1,
+            vol24h: 1,
+            vol24hChange: 1,
+            settleStartsAt: 1,
+            settleEndsAt: 1,
+            settleTime: 1,
+            website: 1,
+            twitter: 1,
+          }
+        }
+      ])
+      res.json({ data: tokens[0] ?? null })
+    } catch (error: any) {
+      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+    }
+  }
+
 }
 
 

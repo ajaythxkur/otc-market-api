@@ -12,4 +12,6 @@ orderRouter.put("/cancel/:id", OrderController.cancel);
 orderRouter.get("/get", OrderController.getAll);
 orderRouter.get("/get/:id", OrderController.get);
 
+//Premarket routes
+orderRouter.get("/token-order", OrderController.getTokenOrder);
 export default orderRouter;

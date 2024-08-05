@@ -2,7 +2,8 @@ import { Schema, model } from "mongoose"
 export type OrderType = "buy" | "sell";
 export type OrderStatus = "pending" | "cancelled" | "settled" | "claimed"
 interface IOrder {
-    offer: Schema.Types.ObjectId 
+    offer: Schema.Types.ObjectId
+    token: Schema.Types.ObjectId 
     buyer: string,
     seller: string,
     amount: number,
@@ -17,6 +18,11 @@ const orderSchema = new Schema<IOrder>({
         type: Schema.Types.ObjectId,
         required: [true, "Offer id is required"],
         ref: "Offer"
+    },
+    token: {
+        type: Schema.Types.ObjectId,
+        required: [true, "Token id is required"],
+        ref: "Token"
     },
     buyer: {
         type: String,

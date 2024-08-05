@@ -11,7 +11,7 @@ class OrderController {
             if(!offer){
                 throw new Error("Incorrect offer id")
             };
-            const order = new Order(body);
+            const order = new Order({...body, token: offer.token});
             await order.save();
             res.json({ message: "Order created successfully" })
         }catch(error: any){
@@ -66,15 +66,7 @@ class OrderController {
 
     static async getAll(req: Request, res: Response){
         try{
-           const orders = await Order.find().populate({ 
-             path: "offer",
-            //  populate: {
-            //     path: "token",
-            //     populate: {
-            //         path: "network"
-            //     }
-            //  },
-           });
+           const orders = await Order.find();
            res.json({ message: "All offers fetched successfully", data: orders })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -89,6 +81,25 @@ class OrderController {
                 throw new Error("Incorrect order id")
             };
             res.json({ message: "Order fetched successfully", data: order })
+        }catch(error: any){
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
+    static async getTokenOrder(req: Request, res: Response) {
+        try{
+            const { token } = req.query;
+            const orders = await Order.find({ token }, "_id token buyer seller amount orderType txHash createdAt").populate({
+                path: "offer",
+                model: "Offer",
+                select: "_id usdtPrice exTokenPrice exToken",
+                populate: {
+                  path: "exToken",
+                  model: "ExToken",
+                  select: "_id symbol iconUrl"
+                }
+              })
+            res.json({ data: orders })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }

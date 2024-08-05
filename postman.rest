@@ -69,7 +69,7 @@ Content-Type: {{contentType}}
 x-admin-secret: {{adminSecret}}
 
 {
-    "config": "66a352312d9b86dcb94a7a61",
+    "config": "66add532cdfc514a261ea82b",
     "name": "Borpa",
     "logo": "https://borpatoken.com/borpa-animated-logo.gif",
     "symbol": "BORPA",
@@ -77,7 +77,7 @@ x-admin-secret: {{adminSecret}}
 }
 
 ###
-GET {{host}}/token/get?status=ended
+GET {{host}}/token/get?status=active
 
 ###
 GET {{host}}/token/get/66a35a47a6787242e97fe5ef
@@ -155,7 +155,7 @@ POST {{host}}/order/add
 Content-Type: {{contentType}}
 
 {
-    "offer": "66a3953bab903402067c03cc", 
+    "offer": "66add861fe05a9c8166c1aee", 
     "buyer": "8fchzr5ZJfM6xnhCCKVcRZ6aVo56haXgJmPq4DJpdJop",
     "seller": "6JdksWrzE2BxwhJcKK1XP47AHpLHuMErfxyvH3BkWACo",
     "amount": 10,
