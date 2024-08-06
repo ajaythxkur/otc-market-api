@@ -11,6 +11,7 @@ interface IOrder {
     status: OrderStatus,
     onChainId: string,
     txHash: string
+    createdAt: Date
 }
 
 const orderSchema = new Schema<IOrder>({

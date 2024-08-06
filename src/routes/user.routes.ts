@@ -2,12 +2,14 @@ import express from "express";
 import { validateData } from "../middleware/validation.middleware";
 import { linkWalletSchema } from "../schema/premarket.schema";
 
-import TokenController from "../controllers/token.controllers";
+import UserController from "../controllers/user.controller";
 const userRouter = express.Router();
 
-userRouter.post("/link-wallet", validateData(linkWalletSchema), TokenController.add);
-userRouter.put("/update/:id", TokenController.update);
-userRouter.get("/get", TokenController.getAll);
-userRouter.get("/get/:id", TokenController.get);
-
-export default userRouter;
+userRouter.post("/link-wallet", validateData(linkWalletSchema), UserController.linkWallet);
+// Common routes
+userRouter.get(`/get-user`, UserController.getUser);
+userRouter.post('/discord-connect/:address', UserController.discordConnect);
+userRouter.get('/user-detail/:address', UserController.getUserInfo);
+userRouter.get('/asset/:address', UserController.getUserAsset);
+userRouter.get('/trade-history/:address', UserController.getTradeHistory);
+export default userRouter;  

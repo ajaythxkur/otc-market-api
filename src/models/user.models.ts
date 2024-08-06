@@ -3,6 +3,7 @@ interface IUser {
     discordName: string | null
     discordId: number | null
     discordNotification: boolean
+    discordAvatar: string | null
 }
 
 const userSchema = new Schema<IUser>({
@@ -17,6 +18,10 @@ const userSchema = new Schema<IUser>({
     discordNotification: {
         type: Boolean,
         default: true
+    },
+    discordAvatar: {
+        type: String,
+        default: null
     }
 }, { timestamps: true });
 

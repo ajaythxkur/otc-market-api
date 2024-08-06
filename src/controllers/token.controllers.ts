@@ -447,6 +447,17 @@ class TokenController {
           }
         },
         {
+          $lookup: {
+            from: "networks",
+            localField: "network",
+            foreignField: "_id",
+            as: "network"
+          }
+        },
+        {
+          $unwind: "$network"
+        },
+        {
           $addFields: {
             lastPrice: {
               $ifNull: [
@@ -513,6 +524,11 @@ class TokenController {
             name: 1,
             logo: 1,
             symbol: 1,
+            network: {
+              _id: "$network._id",
+              name: "$network.name",
+              iconUrl: "$network.iconUrl"
+            },
             lastPrice: 1,
             lastPriceChange: 1,
             volAll: 1,

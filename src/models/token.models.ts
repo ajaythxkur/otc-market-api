@@ -16,7 +16,8 @@ interface IToken {
     status: TokenStatus
     onChainId: string 
     txHash: string
-    offers: Schema.Types.ObjectId[]
+    offers: Schema.Types.ObjectId[],
+    orders: Schema.Types.ObjectId[]
 }
 
 const tokenSchema = new Schema<IToken>({
@@ -78,7 +79,8 @@ const tokenSchema = new Schema<IToken>({
         type: String,
         required: [true, "Tx hash is required"]
     },
-    offers: [{ type: Schema.Types.ObjectId, ref: 'Offer' }]
+    offers: [{ type: Schema.Types.ObjectId, ref: 'Offer' }],
+    orders: [{ type: Schema.Types.ObjectId, ref: "Order" }]
 }, { timestamps: true });
 
 export const Token = model<IToken>("Token", tokenSchema);

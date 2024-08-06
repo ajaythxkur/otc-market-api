@@ -19,4 +19,7 @@ app.use("/offer", offerRouter);
 import orderRouter from "./order.routes";
 app.use("/order", orderRouter);
 
+import userRouter from "./user.routes";
+app.use("/user", userRouter);
+
 export const appRouter = app;
