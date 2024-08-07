@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { Offer } from "../models/offer.models";
 import { Order } from "../models/order.models";
-import { populate } from "dotenv";
 class OrderController {
     static async add(req: Request, res: Response){
         try{
@@ -11,6 +10,12 @@ class OrderController {
             if(!offer){
                 throw new Error("Incorrect offer id")
             };
+            let newFilledAmount = offer.filledAmount + body.amount;
+            if(newFilledAmount === offer.amount){
+                offer.status = "filled"
+            }
+            offer.filledAmount = newFilledAmount;
+            await offer.save();
             const order = new Order({...body, token: offer.token});
             await order.save();
             res.json({ message: "Order created successfully" })
@@ -99,6 +104,16 @@ class OrderController {
                   select: "_id symbol iconUrl"
                 }
               })
+            res.json({ data: orders })
+        }catch(error: any){
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
+    static async getOrderByOffer(req: Request, res: Response){
+        try{
+            const offer = req.params.offer;
+            const orders = await Order.find({ offer }, "_id token buyer seller amount orderType txHash createdAt status")
             res.json({ data: orders })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

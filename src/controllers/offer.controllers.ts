@@ -6,6 +6,8 @@ import { ExToken } from "../models/exToken.models";
 import { getNewOfferEmbed } from "../discord/embed";
 import { Network } from "../models/network.models";
 import { offerChannelId, sendChannelEmbed } from "../discord/send-embed";
+import { Wallet } from "../models/wallet.models";
+import { User } from "../models/user.models";
 class OfferController {
     static async add(req: Request, res: Response){
         try{
@@ -95,7 +97,30 @@ class OfferController {
     static async getTokenOffer(req: Request, res: Response) {
         try{
             const { token, status } = req.query;
-            const offers = await Offer.find({ token, status }, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" })
+            const offers = await Offer.find({ token, status }, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
+            res.json({ data: offers })
+        }catch(error: any){
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
+    static async getUserOffer(req: Request, res: Response){
+        try{
+            let address = req.params.address;
+            let condition = [{ userAddress: address }]
+            let wallet = await Wallet.findOne({ address });
+            if(wallet){
+                let user = await User.findById(wallet.user);
+                if(user){
+                    let wallets = await Wallet.find({ user: user.id });
+                    let newCondition = []
+                    for(const wall of wallets){
+                        newCondition.push({ userAddress: wall.address })
+                    }
+                    condition = newCondition
+                }
+            }
+            const offers = await Offer.find({ $or: condition, token: req.query.token }, "_id offerType usdtPrice amount exTokenPrice filledAmount status isFullMatch").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" })
             res.json({ data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

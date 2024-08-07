@@ -12,4 +12,5 @@ offerRouter.get("/get/:id", OfferController.get);
 
 // Premarket routes
 offerRouter.get("/token-offer", OfferController.getTokenOffer);
+offerRouter.get("/user-offer/:address", OfferController.getUserOffer);
 export default offerRouter;

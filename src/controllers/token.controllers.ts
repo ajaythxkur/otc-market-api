@@ -160,7 +160,11 @@ class TokenController {
       if (network) {
         condition.network = network;
       }
-      const token = await Token.find(condition);
+      const token = await Token.find(condition).populate({
+        path: "config",
+        model: Config,
+        select: "_id onChainId"
+    });
       res.json({ message: "All tokens fetched successfully", data: token })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -201,6 +205,17 @@ class TokenController {
           }
         },
         {
+          $lookup: {
+            from: "networks",
+            localField: "network",
+            foreignField: "_id",
+            as: "network"
+          }
+        },
+        {
+          $unwind: "$network"
+        },
+        {
           $addFields: {
             lastPrice: {
               $ifNull: [
@@ -235,7 +250,8 @@ class TokenController {
             logo: 1,
             symbol: 1,
             lastPrice: 1,
-            volAll: 1
+            volAll: 1,
+            network: { _id: '$network._id', name: '$network.name', iconUrl: '$network.iconUrl' }
           }
         }
       ])
@@ -527,7 +543,8 @@ class TokenController {
             network: {
               _id: "$network._id",
               name: "$network.name",
-              iconUrl: "$network.iconUrl"
+              iconUrl: "$network.iconUrl",
+              explorerUrl: "$network.explorerUrl",
             },
             lastPrice: 1,
             lastPriceChange: 1,

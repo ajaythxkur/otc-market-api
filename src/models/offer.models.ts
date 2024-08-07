@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose"
 
 export type OfferType = "buy" | "sell";
-export type OfferStatus = "open" | "cancelled";
+export type OfferStatus = "open" | "cancelled" | "filled";
 
 interface IOffer {
     token: Schema.Types.ObjectId

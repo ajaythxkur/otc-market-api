@@ -14,4 +14,5 @@ orderRouter.get("/get/:id", OrderController.get);
 
 //Premarket routes
 orderRouter.get("/token-order", OrderController.getTokenOrder);
+orderRouter.get('/by-offer/:offer', OrderController.getOrderByOffer)
 export default orderRouter;

@@ -42,7 +42,7 @@ class ExTokenController {
             if(network){
                 condition.network = network;
             }
-            const config = await ExToken.find();
+            const config = await ExToken.find(condition);
             res.json({ message: "All ex token fetched successfully", data: config })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
