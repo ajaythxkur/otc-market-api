@@ -438,7 +438,8 @@ class TokenController {
                 { $add: ["$startsAt", "$settleDuration"] },
                 null
               ]
-            }
+            },
+            status: 1,
           }
         }
       ])
@@ -551,7 +552,8 @@ class TokenController {
                 { $add: ["$startsAt", "$settleDuration"] },
                 null
               ]
-            }
+            },
+            status: 1,
           }
         }
       ]);

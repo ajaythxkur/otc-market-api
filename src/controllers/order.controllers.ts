@@ -113,7 +113,7 @@ class OrderController {
     static async getOrderByOffer(req: Request, res: Response){
         try{
             const offer = req.params.offer;
-            const orders = await Order.find({ offer }, "_id token buyer seller amount orderType txHash createdAt status")
+            const orders = await Order.find({ offer }, "_id token buyer seller amount orderType txHash createdAt status onChainId")
             res.json({ data: orders })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
