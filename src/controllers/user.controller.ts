@@ -12,6 +12,8 @@ class UserController {
     static async linkWallet(req: Request, res: Response) {
         try {
             const { primaryAddr, secAddr, primaryNetwork, secNetwork } = req.body;
+            console.log(req.body, "check");
+            
             const secondaryAddressExists = await Wallet.findOne({ address: secAddr });
             if (secondaryAddressExists) {
                 throw new Error("This address is already linked with an account")
@@ -33,6 +35,8 @@ class UserController {
             await secondaryWallet.save();
             res.json({ message: "Wallets linked successfully", data: user });
         } catch (error: any) {
+            console.log(error.message);
+            
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
@@ -54,7 +58,15 @@ class UserController {
                 select: "_id name iconUrl"
             });
             Object.assign(user, { wallets });
-            res.json({ data: user })
+            let data = {
+                _id: user.id,
+                discordName: user.discordName,
+                discordId: user.discordId,
+                discordNotification: user.discordNotification,
+                discordAvatar: user.discordAvatar,
+                wallets,
+            }
+            res.json({ data })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }

@@ -5,9 +5,10 @@ import { RestClient, TokenPricesRequest } from "@hellomoon/api";
 import { HELLO_MOON_BEARER } from "../utils/env";
 import { ExToken } from "../models/exToken.models";
 
-cron.schedule("5 * * * * *", () => {
-    getSolanaTokenPrices()
-})
+// TURN ON WHILE GOING LIVE ON MAINNET
+// cron.schedule("5 * * * * *", () => {
+//     getSolanaTokenPrices()
+// })
 
 const getSolanaTokenPrices = async() => {
 

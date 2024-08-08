@@ -63,6 +63,8 @@ export const addOrderSchema = z.object({
 })
 
 export const linkWalletSchema = z.object({
-    primaryAddress: z.string(),
-    secondaryAddress: z.string(),
+    primaryAddr: z.string(),
+    secAddr: z.string(),
+    primaryNetwork: z.string(),
+    secNetwork: z.string(),
 })

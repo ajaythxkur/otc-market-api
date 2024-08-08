@@ -5,8 +5,8 @@ import { linkWalletSchema } from "../schema/premarket.schema";
 import UserController from "../controllers/user.controller";
 const userRouter = express.Router();
 
-userRouter.post("/link-wallet", validateData(linkWalletSchema), UserController.linkWallet);
 // Common routes
+userRouter.post("/link-wallet", validateData(linkWalletSchema), UserController.linkWallet);
 userRouter.get(`/get-user`, UserController.getUser);
 userRouter.post('/discord-connect/:address', UserController.discordConnect);
 userRouter.get('/user-detail/:address', UserController.getUserInfo);

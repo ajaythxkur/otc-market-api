@@ -120,7 +120,8 @@ class OfferController {
                     condition = newCondition
                 }
             }
-            const offers = await Offer.find({ $or: condition, token: req.query.token }, "_id offerType usdtPrice amount exTokenPrice filledAmount status isFullMatch").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" })
+            const offers = await Offer.find({ $or: condition, token: req.query.token }, "_id offerType usdtPrice amount exTokenPrice filledAmount status isFullMatch onChainId txHash").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" });
+            
             res.json({ data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

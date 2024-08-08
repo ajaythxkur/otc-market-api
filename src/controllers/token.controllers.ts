@@ -11,7 +11,6 @@ import _ from "lodash";
 import { getTokenEmbed } from "../discord/embed";
 import { sendChannelEmbed, tokenChannelId } from "../discord/send-embed";
 import mongoose from "mongoose";
-import { Offer } from "../models/offer.models";
 
 
 interface ICreateSolanaToken {
@@ -86,7 +85,12 @@ const updateSolanaToken = async (endpoint: string, token: string, input: IUpdate
       authority: wallet.publicKey,
     }).rpc();
     await connection.confirmTransaction(sig, "finalized");
-    return { done: true, data: _.omitBy(input, _.isNull) }
+    let extra: any = {};
+    if(input.status === "settle"){
+      const tokenAcc = await program.account.tokenConfig.fetch(tokenPda);
+      extra.settleTime = Number(tokenAcc.settleTime)
+    }
+    return { done: true, data: {..._.omitBy(input, _.isNull), ...extra} }
   } catch (error: any) {
     return { done: false, error: error.message }
   }
@@ -164,7 +168,7 @@ class TokenController {
         path: "config",
         model: Config,
         select: "_id onChainId"
-    });
+      });
       res.json({ message: "All tokens fetched successfully", data: token })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -344,12 +348,18 @@ class TokenController {
 
   static async getDetailedToken(req: Request, res: Response) {
     try {
-      const status = req.query.status ?? "active";
+      const status = req.query.status;
+      let condition: any = {};
+      if (status === "ended" || status === "cancelled") {
+        condition.status = status
+      } else {
+        condition = {
+          $or: [{ status: "active", }, { status: "settle" }]
+        }
+      }
       const tokens = await Token.aggregate([
         {
-          $match: {
-            status,
-          }
+          $match: condition
         },
         {
           $lookup: {
@@ -406,18 +416,6 @@ class TokenController {
                 0
               ]
             },
-            settleStartsAt: {
-              $ifNull: [
-                { $first: "$settleStarts" },
-                null
-              ]
-            },
-            settleEndsAt: {
-              $ifNull: [
-                { $add: ["$settleStartsAt", "$settleDuration"] },
-                null
-              ]
-            }
           }
         },
         {
@@ -431,11 +429,16 @@ class TokenController {
             volAll: 1,
             vol24h: 1,
             vol24hChange: 1,
-            settleStartsAt: 1,
-            settleEndsAt: 1,
             settleTime: 1,
             website: 1,
             twitter: 1,
+            settleStartsAt: "$startsAt",
+            settleEndsAt: {
+              $ifNull: [
+                { $add: ["$startsAt", "$settleDuration"] },
+                null
+              ]
+            }
           }
         }
       ])
@@ -445,7 +448,7 @@ class TokenController {
     }
   }
 
-  static async getDetailedTokenById(req: Request, res: Response){
+  static async getDetailedTokenById(req: Request, res: Response) {
     try {
       const id = req.params.id;
       const tokens = await Token.aggregate([
@@ -520,18 +523,6 @@ class TokenController {
                 0
               ]
             },
-            settleStartsAt: {
-              $ifNull: [
-                { $first: "$settleStarts" },
-                null
-              ]
-            },
-            settleEndsAt: {
-              $ifNull: [
-                { $add: ["$settleStartsAt", "$settleDuration"] },
-                null
-              ]
-            }
           }
         },
         {
@@ -551,14 +542,19 @@ class TokenController {
             volAll: 1,
             vol24h: 1,
             vol24hChange: 1,
-            settleStartsAt: 1,
-            settleEndsAt: 1,
             settleTime: 1,
             website: 1,
             twitter: 1,
+            settleStartsAt: "$startsAt",
+            settleEndsAt: {
+              $ifNull: [
+                { $add: ["$startsAt", "$settleDuration"] },
+                null
+              ]
+            }
           }
         }
-      ])
+      ]);
       res.json({ data: tokens[0] ?? null })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
