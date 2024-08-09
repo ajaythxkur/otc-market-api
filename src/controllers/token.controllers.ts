@@ -95,7 +95,7 @@ const updateSolanaToken = async (endpoint: string, token: string, input: IUpdate
     return { done: false, error: error.message }
   }
 }
-const getSolDataFromPda = async(endpoint: string, token: string,) => {
+const getSolDataFromPda = async (endpoint: string, token: string,) => {
   try {
     const connection = new web3.Connection(endpoint);
     const wallet = new Wallet(SOLANA_SECRET_KEY);
@@ -109,25 +109,25 @@ const getSolDataFromPda = async(endpoint: string, token: string,) => {
 }
 class TokenController {
   static async getViaOnChainId(req: Request, res: Response) {
-    try{
-        const id = req.params.id;
-        const token = await Token.findById(id);
-        if(!token){
-            throw new Error("Incorrect token id")
-        };
-        const network = await Network.findById(token.network);
-        if(!network){
-            throw new Error("Incorrect network id in token")
-        }
-        let data = null
-        if(network.name === "Solana"){
-          data = await getSolDataFromPda(network.rpcUrl, token.onChainId)
-        }
-        res.json({ data })
-    }catch(error: any){
-        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+    try {
+      const id = req.params.id;
+      const token = await Token.findById(id);
+      if (!token) {
+        throw new Error("Incorrect token id")
+      };
+      const network = await Network.findById(token.network);
+      if (!network) {
+        throw new Error("Incorrect network id in token")
+      }
+      let data = null
+      if (network.name === "Solana") {
+        data = await getSolDataFromPda(network.rpcUrl, token.onChainId)
+      }
+      res.json({ data })
+    } catch (error: any) {
+      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
     }
-}
+  }
   static async add(req: Request, res: Response) {
     try {
       const body = req.body;
@@ -459,7 +459,13 @@ class TokenController {
             volAll: {
               $ifNull: [
                 {
-                  $sum: "$offers.usdtPrice"
+                  $sum: {
+                    $map: {
+                      input: "$offers",
+                      as: "offer",
+                      in: { $multiply: ["$$offer.usdtPrice", "$$offer.amount"] }
+                    }
+                  }
                 },
                 0
               ]
@@ -477,7 +483,17 @@ class TokenController {
                     }
                   }
                 },
-                in: { $ifNull: [{ $sum: "$$last24hOffers.usdtPrice" }, 0] }
+                in: {
+                  $ifNull: [{
+                    $sum: {
+                      $map: {
+                        input: "$offers",
+                        as: "offer",
+                        in: { $multiply: ["$$offer.usdtPrice", "$$offer.amount"] }
+                      }
+                    }
+                  }, 0]
+                }
               }
             }
           }
