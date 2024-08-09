@@ -86,16 +86,48 @@ const updateSolanaToken = async (endpoint: string, token: string, input: IUpdate
     }).rpc();
     await connection.confirmTransaction(sig, "finalized");
     let extra: any = {};
-    if(input.status === "settle"){
+    if (input.status === "settle") {
       const tokenAcc = await program.account.tokenConfig.fetch(tokenPda);
       extra.settleTime = Number(tokenAcc.settleTime)
     }
-    return { done: true, data: {..._.omitBy(input, _.isNull), ...extra} }
+    return { done: true, data: { ..._.omitBy(input, _.isNull), ...extra } }
   } catch (error: any) {
     return { done: false, error: error.message }
   }
 }
+const getSolDataFromPda = async(endpoint: string, token: string,) => {
+  try {
+    const connection = new web3.Connection(endpoint);
+    const wallet = new Wallet(SOLANA_SECRET_KEY);
+    const program = new SolanaPremarket(connection, wallet).program;
+    const tokenPda = new web3.PublicKey(token);
+    const tokenAccount = await program.account.tokenConfig.fetch(tokenPda);
+    return Number(tokenAccount.settleTime);
+  } catch (error) {
+    return null
+  }
+}
 class TokenController {
+  static async getViaOnChainId(req: Request, res: Response) {
+    try{
+        const id = req.params.id;
+        const token = await Token.findById(id);
+        if(!token){
+            throw new Error("Incorrect token id")
+        };
+        const network = await Network.findById(token.network);
+        if(!network){
+            throw new Error("Incorrect network id in token")
+        }
+        let data = null
+        if(network.name === "Solana"){
+          data = await getSolDataFromPda(network.rpcUrl, token.onChainId)
+        }
+        res.json({ data })
+    }catch(error: any){
+        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+    }
+}
   static async add(req: Request, res: Response) {
     try {
       const body = req.body;
@@ -303,24 +335,48 @@ class TokenController {
               ]
             },
             vol24h: {
-              $let: {
-                vars: {
-                  last24hOffers: {
-                    $filter: {
-                      input: "$offers",
-                      as: "offer",
-                      cond: { $gt: ["$$NOW", { $subtract: ["$$offer.createdAt", 24 * 60 * 60 * 1000] }] }
-                    }
+              $ifNull: [
+                {
+                  $let: {
+                    vars: {
+                      last24hOffers: {
+                        $filter: {
+                          input: "$offers",
+                          as: "offer",
+                          cond: {
+                            $gt: ["$$offer.createdAt", new Date(Date.now() - 24 * 60 * 60 * 1000)]
+                          }
+                        }
+                      }
+                    },
+                    in: { $sum: "$$last24hOffers.usdtPrice" }
                   }
                 },
-                in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
-              }
-            },
-            vol24hChange: {
-              $ifNull: [
-                { $divide: [{ $subtract: ["$volAll", "$vol24h"] }, "$vol24h"] },
                 0
               ]
+            },
+            vol24hChange: {
+              $cond: {
+                if: { $eq: ["$vol24h", 0] },
+                then: 100,
+                else: {
+                  $cond: {
+                    if: { $eq: ["$volAll", 0] },
+                    then: 0,
+                    else: {
+                      $multiply: [
+                        {
+                          $divide: [
+                            { $subtract: ["$volAll", "$vol24h"] },
+                            "$vol24h"
+                          ]
+                        },
+                        100
+                      ]
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -336,10 +392,12 @@ class TokenController {
             logo: 1,
             symbol: 1,
             lastPrice: 1,
-            vol24hChange: 1,
+            vol24hChange: {
+              $ifNull: ["$vol24hChange", 0]
+            }
           }
         }
-      ])
+      ]);
       res.json({ data: tokens })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -370,6 +428,11 @@ class TokenController {
           }
         },
         {
+          $sort: {
+            createdAt: -1
+          }
+        },
+        {
           $addFields: {
             lastPrice: {
               $ifNull: [
@@ -382,9 +445,14 @@ class TokenController {
                 0
               ]
             },
-            lastPriceChange: {
+            previousPrice: {
               $ifNull: [
-                { $divide: [{ $subtract: ["$lastPrice", { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] }, { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] },
+                {
+                  $arrayElemAt: [
+                    { $slice: ["$offers.usdtPrice", -2] },
+                    0
+                  ]
+                },
                 0
               ]
             },
@@ -403,19 +471,43 @@ class TokenController {
                     $filter: {
                       input: "$offers",
                       as: "offer",
-                      cond: { $gt: ["$$NOW", { $subtract: ["$$offer.createdAt", 24 * 60 * 60 * 1000] }] }
+                      cond: {
+                        $gt: ["$$offer.createdAt", new Date(Date.now() - 24 * 60 * 60 * 1000)]
+                      }
                     }
                   }
                 },
-                in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
+                in: { $ifNull: [{ $sum: "$$last24hOffers.usdtPrice" }, 0] }
+              }
+            }
+          }
+        },
+        {
+          $addFields: {
+            lastPriceChange: {
+              $cond: {
+                if: { $eq: ["$previousPrice", 0] },
+                then: 0,
+                else: {
+                  $divide: [
+                    { $subtract: ["$lastPrice", "$previousPrice"] },
+                    "$previousPrice"
+                  ]
+                }
               }
             },
             vol24hChange: {
-              $ifNull: [
-                { $divide: [{ $subtract: ["$volAll", "$vol24h"] }, "$vol24h"] },
-                0
-              ]
-            },
+              $cond: {
+                if: { $eq: ["$vol24h", 0] },
+                then: 0,
+                else: {
+                  $divide: [
+                    { $subtract: ["$volAll", "$vol24h"] },
+                    "$vol24h"
+                  ]
+                }
+              }
+            }
           }
         },
         {
@@ -439,10 +531,13 @@ class TokenController {
                 null
               ]
             },
+
             status: 1,
+            settleDuration: 1,
           }
         }
-      ])
+      ]);
+
       res.json({ data: tokens })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -490,9 +585,14 @@ class TokenController {
                 0
               ]
             },
-            lastPriceChange: {
+            previousPrice: {
               $ifNull: [
-                { $divide: [{ $subtract: ["$lastPrice", { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] }, { $arrayElemAt: [{ $slice: ["$offers.usdtPrice", -2, 1] }, 0] }] },
+                {
+                  $arrayElemAt: [
+                    { $slice: ["$offers.usdtPrice", -2] },
+                    0
+                  ]
+                },
                 0
               ]
             },
@@ -518,12 +618,34 @@ class TokenController {
                 in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
               }
             },
-            vol24hChange: {
-              $ifNull: [
-                { $divide: [{ $subtract: ["$volAll", "$vol24h"] }, "$vol24h"] },
-                0
-              ]
+          }
+        },
+        {
+          $addFields: {
+            lastPriceChange: {
+              $cond: {
+                if: { $eq: ["$previousPrice", 0] },
+                then: 0,
+                else: {
+                  $divide: [
+                    { $subtract: ["$lastPrice", "$previousPrice"] },
+                    "$previousPrice"
+                  ]
+                }
+              }
             },
+            vol24hChange: {
+              $cond: {
+                if: { $eq: ["$vol24h", 0] },
+                then: 0,
+                else: {
+                  $divide: [
+                    { $subtract: ["$volAll", "$vol24h"] },
+                    "$vol24h"
+                  ]
+                }
+              }
+            }
           }
         },
         {
@@ -554,6 +676,7 @@ class TokenController {
               ]
             },
             status: 1,
+            settleDuration: 1,
           }
         }
       ]);

@@ -12,4 +12,5 @@ userRouter.post('/discord-connect/:address', UserController.discordConnect);
 userRouter.get('/user-detail/:address', UserController.getUserInfo);
 userRouter.get('/asset/:address', UserController.getUserAsset);
 userRouter.get('/trade-history/:address', UserController.getTradeHistory);
+userRouter.put("/discord-notification-setting", UserController.changeDiscordNotficationSetting)
 export default userRouter;  

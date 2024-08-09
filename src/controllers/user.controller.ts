@@ -8,6 +8,7 @@ import { Network } from "../models/network.models";
 import { Token } from "../models/token.models";
 import { Offer } from "../models/offer.models";
 import { ExToken } from "../models/exToken.models";
+import mongoose, {Schema} from "mongoose";
 class UserController {
     static async linkWallet(req: Request, res: Response) {
         try {
@@ -93,6 +94,21 @@ class UserController {
             }
             const avatar = `https://cdn.discordapp.com/avatars/${body.discordId}/${body.discordAvatar}.png`
             await User.findByIdAndUpdate(user.id, { discordName: body.discordName, discordAvatar: avatar, discordId: body.discordId, discordNotification: false }); // false initially
+            res.json({ message: "success" });
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
+    static async changeDiscordNotficationSetting(req: Request, res: Response){
+        try {
+            const { notification, userId } = req.body;
+            const user = await User.findById(userId);
+            if(!user){
+                throw new Error("Incorrect user id")
+            }
+            user.discordNotification = notification === false ? false : true;
+            await user.save();
             res.json({ message: "success" });
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -188,9 +204,15 @@ class UserController {
     static async getUserAsset(req: Request, res: Response) {
         try {
             let address = req.params.address;
+            let orders = await Order.find({ $or: [ {buyer: address}, { seller: address }]}, "_id offer");
+            let offers = await Offer.find({ userAddress: address }, "_id");
+            let offersAsOfferId = _.map(offers, (offer) => offer.id.toString())
+            let offerIdFromOrders = _.map(orders, (order) => order.offer.toString());
+            let combinedIds = offerIdFromOrders.concat(offersAsOfferId)
+            let offerIds = _.map(_.uniqWith(combinedIds, _.isEqual), (v) => {return { _id: new mongoose.Types.ObjectId(v) }});
             const tokens = await Offer.aggregate([
                 {
-                    $match: { userAddress: address },
+                    $match: { $or: offerIds },
                 },
                 {
                     $sort: { createdAt: -1 }

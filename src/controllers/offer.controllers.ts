@@ -8,7 +8,11 @@ import { Network } from "../models/network.models";
 import { offerChannelId, sendChannelEmbed } from "../discord/send-embed";
 import { Wallet } from "../models/wallet.models";
 import { User } from "../models/user.models";
+import { Order } from "../models/order.models";
+import _ from "lodash";
+import mongoose from "mongoose";
 class OfferController {
+ 
     static async add(req: Request, res: Response){
         try{
             const body = req.body;
@@ -97,7 +101,14 @@ class OfferController {
     static async getTokenOffer(req: Request, res: Response) {
         try{
             const { token, status } = req.query;
-            const offers = await Offer.find({ token, status }, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
+            let condition: any = {};
+            if(token){
+                condition.token = token
+            }
+            if(status){
+                condition.status = status
+            }
+            const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
             res.json({ data: offers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
@@ -107,22 +118,32 @@ class OfferController {
     static async getUserOffer(req: Request, res: Response){
         try{
             let address = req.params.address;
-            let condition = [{ userAddress: address }]
+            let condition = [{ userAddress: address }];
+            let orderCondition = [{ buyer: address }, { seller: address }]
             let wallet = await Wallet.findOne({ address });
             if(wallet){
                 let user = await User.findById(wallet.user);
                 if(user){
                     let wallets = await Wallet.find({ user: user.id });
                     let newCondition = []
+                    let newOrderCondition = []
                     for(const wall of wallets){
-                        newCondition.push({ userAddress: wall.address })
+                        newCondition.push({ userAddress: wall.address });
+                        newOrderCondition.push({ buyer: address });
+                        newOrderCondition.push({ seller: address });
                     }
                     condition = newCondition
+                    orderCondition = newOrderCondition
                 }
             }
-            const offers = await Offer.find({ $or: condition, token: req.query.token }, "_id offerType usdtPrice amount exTokenPrice filledAmount status isFullMatch onChainId txHash userAddress").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" });
-
-            res.json({ data: offers })
+            let orders = await Order.find({ $or: orderCondition }, "_id offer");
+            let offers = await Offer.find({ userAddress: address }, "_id");
+            let offersAsOfferId = _.map(offers, (offer) => offer.id.toString())
+            let offerIdFromOrders = _.map(orders, (order) => order.offer.toString());
+            let combinedIds = offerIdFromOrders.concat(offersAsOfferId)
+            let offerIds = _.map(_.uniqWith(combinedIds, _.isEqual), (v) => {return { _id: new mongoose.Types.ObjectId(v) }});
+            const userOffers = await Offer.find({ $or: offerIds, token: req.query.token }, "_id offerType usdtPrice amount exTokenPrice filledAmount status isFullMatch onChainId txHash userAddress").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" });
+            res.json({ data: userOffers })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
