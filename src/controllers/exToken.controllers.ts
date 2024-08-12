@@ -61,6 +61,16 @@ class ExTokenController {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
+
+    static async getByAddress(req: Request, res: Response) {
+        try {
+            const tokenAddress = req.params.address;
+            const exToken = await ExToken.findOne({ tokenAddress });
+            res.json({ message: "Ex token fetched successfully", data: exToken })
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
 }
 
 export default ExTokenController;

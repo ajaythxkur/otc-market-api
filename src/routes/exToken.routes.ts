@@ -11,4 +11,6 @@ exTokenRouter.put("/update/:id", AdminMiddleware, ExTokenController.update);
 exTokenRouter.get("/get", ExTokenController.getAll);
 exTokenRouter.get("/get/:id", ExTokenController.get);
 
+//Premarket routes
+exTokenRouter.get("/get-by-address/:address", ExTokenController.getByAddress);
 export default exTokenRouter;

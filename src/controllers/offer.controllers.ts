@@ -12,20 +12,20 @@ import { Order } from "../models/order.models";
 import _ from "lodash";
 import mongoose from "mongoose";
 class OfferController {
- 
-    static async add(req: Request, res: Response){
-        try{
+
+    static async add(req: Request, res: Response) {
+        try {
             const body = req.body;
             const token = await Token.findById(body.token);
-            if(!token){
+            if (!token) {
                 throw new Error("Incorrect token id")
             };
             const network = await Network.findById(token.network);
-            if(!network){
+            if (!network) {
                 throw new Error("Incorrect network id in token")
             }
             const exToken = await ExToken.findById(body.exToken);
-            if(!exToken){
+            if (!exToken) {
                 throw new Error("Incorrect ex token id")
             }
 
@@ -33,7 +33,7 @@ class OfferController {
                 config: token.config,
                 network: token.network,
             }
-            const offer = new Offer({...body, ...remaining });
+            const offer = new Offer({ ...body, ...remaining });
             await offer.save();
             const embed = getNewOfferEmbed({
                 offerType: offer.offerType,
@@ -49,85 +49,85 @@ class OfferController {
             });
             await sendChannelEmbed(embed, offerChannelId);
             res.json({ message: "Offer created successfully" })
-        }catch(error: any){
+        } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
 
-    static async cancel(req: Request, res: Response){
-        try{
+    static async cancel(req: Request, res: Response) {
+        try {
             const id = req.params.id;
             const offer = await Offer.findById(id);
-            if(!offer){
+            if (!offer) {
                 throw new Error("Incorrect offer id")
             }
             offer.status = "cancelled";
             await offer.save();
             res.json({ message: "Offer cancelled successfully" });
-        }catch(error: any){
+        } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
 
-    static async getAll(req: Request, res: Response){
-        try{
+    static async getAll(req: Request, res: Response) {
+        try {
             const condition: { [key: string]: any } = {};
             if (req.query.token) {
-              condition.token = req.query.token;
+                condition.token = req.query.token;
             }
-            if(req.query.status){
+            if (req.query.status) {
                 condition.status = req.query.status;
             }
-           const offers = await Offer.find(condition)
-           res.json({ message: "All offers fetched successfully", data: offers })
-        }catch(error: any){
+            const offers = await Offer.find(condition)
+            res.json({ message: "All offers fetched successfully", data: offers })
+        } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
 
-    static async get(req: Request, res: Response){
-        try{
+    static async get(req: Request, res: Response) {
+        try {
             const id = req.params.id;
             const offer = await Offer.findById(id).populate("token").populate("network")
-            if(!offer){
+            if (!offer) {
                 throw new Error("Incorrect offer id")
             };
             res.json({ message: "Offer fetched successfully", data: offer })
-        }catch(error: any){
+        } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
 
     static async getTokenOffer(req: Request, res: Response) {
-        try{
+        try {
             const { token, status } = req.query;
             let condition: any = {};
-            if(token){
+            if (token) {
                 condition.token = token
             }
-            if(status){
+            if (status) {
                 condition.status = status
             }
             const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
             res.json({ data: offers })
-        }catch(error: any){
+        } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
 
-    static async getUserOffer(req: Request, res: Response){
-        try{
+    static async getUserOffer(req: Request, res: Response) {
+        try {
             let address = req.params.address;
             let condition = [{ userAddress: address }];
             let orderCondition = [{ buyer: address }, { seller: address }]
             let wallet = await Wallet.findOne({ address });
-            if(wallet){
+            if (wallet) {
                 let user = await User.findById(wallet.user);
-                if(user){
+                if (user) {
                     let wallets = await Wallet.find({ user: user.id });
                     let newCondition = []
                     let newOrderCondition = []
-                    for(const wall of wallets){
+                    for (const wall of wallets) {
                         newCondition.push({ userAddress: wall.address });
                         newOrderCondition.push({ buyer: address });
                         newOrderCondition.push({ seller: address });
@@ -141,10 +141,84 @@ class OfferController {
             let offersAsOfferId = _.map(offers, (offer) => offer.id.toString())
             let offerIdFromOrders = _.map(orders, (order) => order.offer.toString());
             let combinedIds = offerIdFromOrders.concat(offersAsOfferId)
-            let offerIds = _.map(_.uniqWith(combinedIds, _.isEqual), (v) => {return { _id: new mongoose.Types.ObjectId(v) }});
-            const userOffers = await Offer.find({ $or: offerIds, token: req.query.token }, "_id offerType usdtPrice amount exTokenPrice filledAmount status isFullMatch onChainId txHash userAddress").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl" });
+            // let offerIds = _.map(_.uniqWith(combinedIds, _.isEqual), (v) => { return { _id: new mongoose.Types.ObjectId(v) } });
+            let offerIds = _.map(_.uniqWith(combinedIds, _.isEqual), (v) => new mongoose.Types.ObjectId(v) );
+            
+            const userOffers = await Offer.aggregate([
+                { $match: { _id: { $in: offerIds }, token: new mongoose.Types.ObjectId(req.query.token as string) } },
+                {
+                    $lookup: {
+                        from: "orders",
+                        localField: "_id",
+                        foreignField: "offer",
+                        as: "relatedOrders"
+                    }
+                },
+                {
+                    $addFields: {
+                        settleCount: {
+                            $size: {
+                                $filter: {
+                                    input: "$relatedOrders",
+                                    as: "order",
+                                    cond: { $eq: ["$$order.status", "settle"] }
+                                }
+                            }
+                        },
+                        totalOrdersCount: { $size: "$relatedOrders" }
+                    }
+                },
+                {
+                    $project: {
+                        "offerType": 1,
+                        "usdtPrice": 1,
+                        "amount": 1,
+                        "exTokenPrice": 1,
+                        "filledAmount": 1,
+                        "status": 1,
+                        "isFullMatch": 1,
+                        "onChainId": 1,
+                        "txHash": 1,
+                        "userAddress": 1,
+                        "settleCount": 1,
+                        "totalOrdersCount": 1,
+                        "exToken": 1
+                    }
+                },
+                {
+                    $lookup: {
+                        from: "extokens",
+                        localField: "exToken",
+                        foreignField: "_id",
+                        as: "exToken"
+                    }
+                },
+                {
+                    $unwind: "$exToken"
+                },
+                {
+                    $project: {
+                        "_id": 1,
+                        "offerType": 1,
+                        "usdtPrice": 1,
+                        "amount": 1,
+                        "exTokenPrice": 1,
+                        "filledAmount": 1,
+                        "status": 1,
+                        "isFullMatch": 1,
+                        "onChainId": 1,
+                        "txHash": 1,
+                        "userAddress": 1,
+                        "settleCount": 1,
+                        "totalOrdersCount": 1,
+                        "exToken._id": 1,
+                        "exToken.symbol": 1,
+                        "exToken.iconUrl": 1
+                    }
+                }
+            ]);
             res.json({ data: userOffers })
-        }catch(error: any){
+        } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
