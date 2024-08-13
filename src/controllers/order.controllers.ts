@@ -31,9 +31,9 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
     if(!sellerWallet){
         const user = new User();
         await user.save();
-        const wallet = new Wallet({ user: user.id, address: buyer, network });
+        const wallet = new Wallet({ userId: user.id, address: buyer, network });
         await wallet.save();
-        const lp = new LegendPoints({ user: user.id, points });
+        const lp = new LegendPoints({ userId: user.id, points });
         await lp.save()
     }else{
         let user = await User.findById(sellerWallet.user);

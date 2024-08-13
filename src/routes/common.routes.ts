@@ -22,4 +22,7 @@ app.use("/order", orderRouter);
 import userRouter from "./user.routes";
 app.use("/user", userRouter);
 
+import questRouter from "./quest.routes"
+app.use("/quest", questRouter);
+
 export const appRouter = app;
