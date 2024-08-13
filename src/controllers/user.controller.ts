@@ -9,6 +9,7 @@ import { Token } from "../models/token.models";
 import { Offer } from "../models/offer.models";
 import { ExToken } from "../models/exToken.models";
 import mongoose, {Schema} from "mongoose";
+import { LegendPoints } from "../models/legendPoints.models";
 class UserController {
     static async linkWallet(req: Request, res: Response) {
         try {
@@ -134,12 +135,14 @@ class UserController {
                 }
             }
             let condition = [];
+            let lpCondition: any = {}
             if (user && wallets) {
+                lpCondition.userId = user.id;
                 for (const wallet of wallets) {
-                    condition.push({ buyer: wallet.address }, { seller: wallet.address })
+                    condition.push({ buyer: wallet.address }, { seller: wallet.address });
                 }
             } else {
-                condition.push({ buyer: address }, { seller: address })
+                condition.push({ buyer: address }, { seller: address });
             }
             const orders = await Order.find({ $or: condition }, "_id amount offer createdAt status").populate("offer", "_id usdtPrice");
             const vol = _.reduce(orders, (acc, order) => {
@@ -182,6 +185,7 @@ class UserController {
             const settledOrders = _.filter(orders, (order) => order.status === "settled").length;
             const claimedOrders = _.filter(orders, (order) => order.status === "claimed").length;
 
+            const legendPoints = await LegendPoints.findOne(lpCondition);
             let data = {
                 vol,
                 volChangePercentage,
@@ -193,7 +197,7 @@ class UserController {
                 address,
                 wallets,
                 totalTrades: orders.length,
-                lp: 0
+                lp: legendPoints ? legendPoints.points : 0
             }
             res.json({ data });
         } catch (error: any) {
@@ -295,6 +299,19 @@ class UserController {
             });
 
             res.json({ data: orders });
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+    static async getLeaderboard(req: Request, res: Response) {
+        try {
+            
+            const points = await LegendPoints.find({}, "_id userId points").sort({ points: -1 }).populate({
+                path: "userId",
+                model: User,
+                select: "_id discordName"
+            });
+            res.json({ data: points });
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }

@@ -2,6 +2,51 @@ import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { Offer } from "../models/offer.models";
 import { Order } from "../models/order.models";
+import { LegendPoints } from "../models/legendPoints.models";
+import { Wallet } from "../models/wallet.models";
+import { User } from "../models/user.models";
+import { Schema } from "mongoose";
+
+async function giveLegendsPoints(points: number, buyer: string, seller: string, network: Schema.Types.ObjectId){
+    let buyerWallet = await Wallet.findOne({ address: buyer });
+    let sellerWallet = await Wallet.findOne({ address: seller });
+    if(!buyerWallet){
+        const user = new User();
+        await user.save();
+        const wallet = new Wallet({ user: user.id, address: buyer, network });
+        await wallet.save();
+        const lp = new LegendPoints({ userId: user.id, points });
+        await lp.save()
+    }else{
+        let user = await User.findById(buyerWallet.user);
+        let lp = await LegendPoints.findOne({ userId: user?.id });
+        if(!lp){
+            const newLp = new LegendPoints({ userId: user?.id, points });
+            await newLp.save();
+        }else{
+            lp.points = lp.points + points;
+            await lp.save();
+        }
+    }
+    if(!sellerWallet){
+        const user = new User();
+        await user.save();
+        const wallet = new Wallet({ user: user.id, address: buyer, network });
+        await wallet.save();
+        const lp = new LegendPoints({ user: user.id, points });
+        await lp.save()
+    }else{
+        let user = await User.findById(sellerWallet.user);
+        let lp = await LegendPoints.findOne({ userId: user?.id });
+        if(!lp){
+            const newLp = new LegendPoints({ userId: user?.id, points });
+            await newLp.save();
+        }else{
+            lp.points = lp.points + points;
+            await lp.save();
+        }
+    }
+}
 class OrderController {
     static async add(req: Request, res: Response){
         try{
@@ -18,6 +63,8 @@ class OrderController {
             await offer.save();
             const order = new Order({...body, token: offer.token});
             await order.save();
+            let points = Math.round(offer.usdtPrice * order.amount);
+            await giveLegendsPoints(points, body.buyer, body.seller, offer.network);
             res.json({ message: "Order created successfully" })
         }catch(error: any){
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
