@@ -4,10 +4,11 @@ import _ from "lodash";
 import { RestClient, TokenPricesRequest } from "@hellomoon/api";
 import { HELLO_MOON_BEARER } from "../utils/env";
 import { ExToken } from "../models/exToken.models";
-
+import axios from "axios"
 // TURN ON WHILE GOING LIVE ON MAINNET
 cron.schedule("* * 1 * * *", () => {
     getSolanaTokenPrices()
+    getAptosPrice()
 })
 
 const getSolanaTokenPrices = async() => {
@@ -39,4 +40,18 @@ const getSolanaTokenPrices = async() => {
     }
 }
 
+async function getAptosPrice(){
+    try {
+        const network = await Network.findOne({ name: "Aptos" });
+        if(!network){
+            throw new Error("No network");
+        }
+        const response = await axios.get("https://api.binance.com/api/v3/ticker/price?symbol=APTUSDT");
+        await ExToken.updateOne({ symbol: "APT"}, { pricePerUsdt: response.data.price * Math.pow(10, 6) })
+    } catch (error: any) {
+        console.log(`[Aptos prices]: fetch failed ${error.message}`)
+    }
+}
+
 getSolanaTokenPrices();
+getAptosPrice()
