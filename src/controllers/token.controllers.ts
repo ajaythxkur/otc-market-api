@@ -11,6 +11,7 @@ import _ from "lodash";
 import { getTokenEmbed } from "../discord/embed";
 import { sendChannelEmbed, tokenChannelId } from "../discord/send-embed";
 import mongoose from "mongoose";
+import { AptosPremarket } from "../lib/aptos";
 
 
 interface ICreateSolanaToken {
@@ -139,7 +140,17 @@ class TokenController {
       if (!network) {
         throw new Error("Incorrect network id in config")
       }
-      const confirmation = await createSolanaToken(network.rpcUrl, config.onChainId, body);
+      let confirmation;
+      if(network.name === "Solana"){
+        confirmation = await createSolanaToken(network.rpcUrl, config.onChainId, body);
+      }
+      if(network.name === "Aptos"){
+        const aptos = new AptosPremarket(network.rpcUrl);
+        confirmation = await aptos.createToken(body.name, body.logo, body.symbol, body.website, body.twitter)
+      }
+      if(!confirmation){
+        throw new Error("Nothing to add")
+    }
       if (!confirmation.done) {
         throw new Error(confirmation.error)
       }
@@ -174,7 +185,24 @@ class TokenController {
       if (body.status && body.status == "ended") {
         await Token.findByIdAndUpdate({ _id: id }, { status: "ended" });
       } else {
-        const confirmation = await updateSolanaToken(network.rpcUrl, token.onChainId, body);
+        let confirmation;
+        if(network.name === "Solana"){
+          confirmation = await updateSolanaToken(network.rpcUrl, token.onChainId, body);
+        }
+        if(network.name === "Aptos"){
+          const aptos = new AptosPremarket(network.rpcUrl);
+          let status;
+          if(body.status === "settle"){
+            status = "1"
+          } 
+          if(body.status === "ended"){
+            status = "2";
+          }
+          confirmation = await aptos.updateToken(token.onChainId, body.name, body.logo, body.symbol, body.website, body.twitter, body.settleDuration, body.tokenAddress, status);
+        }
+        if(!confirmation){
+          throw new Error("Nothing to update")
+        }
         if (!confirmation.done) {
           throw new Error(confirmation.error)
         }

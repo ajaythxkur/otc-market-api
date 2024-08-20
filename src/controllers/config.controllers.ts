@@ -6,12 +6,13 @@ import { SolanaPremarket } from "../program/solana-premarket.program";
 import { Wallet, web3 } from "@coral-xyz/anchor";
 import { SOLANA_SECRET_KEY } from "../utils/env";
 import _ from "lodash"
+import { AptosPremarket } from "../lib/aptos";
 class ConfigController {
     static async add(req: Request, res: Response) {
         try {
             const body = req.body;
-            const exists = await Network.findById(body.network);
-            if(!exists){
+            const network = await Network.findById(body.network);
+            if(!network){
                 throw new Error("Incorrect network id")
             }
             const data = {
@@ -19,11 +20,21 @@ class ConfigController {
                 feeSettle: body.feeSettle,
                 feeCancel: body.feeCancel
             }
-            const confirmation = await createSolanaConfig(exists.rpcUrl, data);
+            let confirmation;
+            if(network.name === "Solana"){
+                confirmation = await createSolanaConfig(network.rpcUrl, data);
+            }
+            if(network.name === "Aptos"){
+                const aptos = new AptosPremarket(network.rpcUrl)
+                confirmation = await aptos.createConfig(data.feeWallet, data.feeSettle, data.feeCancel);
+            }
+            if(!confirmation){
+                throw new Error("Nothing to add")
+            }
             if(!confirmation.done){
                 throw new Error(confirmation.error)
             }
-            Object.assign(data, { network: exists.id, ...confirmation.data });
+            Object.assign(data, { network: network.id, ...confirmation.data });
             const config = new Config(data);
             await config.save();
             res.json({ message: "Config added successfully" })

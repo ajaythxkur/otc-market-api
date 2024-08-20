@@ -213,7 +213,8 @@ class OfferController {
                         "totalOrdersCount": 1,
                         "exToken._id": 1,
                         "exToken.symbol": 1,
-                        "exToken.iconUrl": 1
+                        "exToken.iconUrl": 1,
+                        "exToken.tokenAddress": 1
                     }
                 }
             ]);

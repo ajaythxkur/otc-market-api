@@ -11,6 +11,7 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
     let buyerWallet = await Wallet.findOne({ address: buyer });
     let sellerWallet = await Wallet.findOne({ address: seller });
     if(!buyerWallet){
+        console.log("inside buyer wallet")
         const user = new User();
         await user.save();
         const wallet = new Wallet({ user: user.id, address: buyer, network });
@@ -18,6 +19,7 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
         const lp = new LegendPoints({ userId: user.id, points });
         await lp.save()
     }else{
+        console.log("inside exists buyer wallet")
         let user = await User.findById(buyerWallet.user);
         let lp = await LegendPoints.findOne({ userId: user?.id });
         if(!lp){
@@ -29,6 +31,7 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
         }
     }
     if(!sellerWallet){
+        console.log("inside seller wallet")
         const user = new User();
         await user.save();
         const wallet = new Wallet({ userId: user.id, address: buyer, network });
@@ -36,6 +39,8 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
         const lp = new LegendPoints({ userId: user.id, points });
         await lp.save()
     }else{
+        console.log("inside exists seller wallet")
+
         let user = await User.findById(sellerWallet.user);
         let lp = await LegendPoints.findOne({ userId: user?.id });
         if(!lp){

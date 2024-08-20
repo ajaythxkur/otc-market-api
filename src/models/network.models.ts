@@ -1,6 +1,7 @@
 import { Schema, model } from "mongoose"
+type NetworkName = "Solana" | "Aptos";
 interface INetwork {
-    name: string
+    name: NetworkName
     rpcUrl: string
     explorerUrl: string
     iconUrl: string

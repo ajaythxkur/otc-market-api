@@ -13,10 +13,12 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@aptos-labs/ts-sdk": "^1.27.0",
     "@coral-xyz/anchor": "^0.30.1",
     "@hellomoon/api": "^1.19.2",
     "@solana-developers/helpers": "^2.3.0",
     "@solana/web3.js": "^1.95.1",
+    "aptos": "^1.21.0",
     "bn.js": "^5.2.1",
     "cors": "^2.8.5",
     "discord.js": "^14.15.3",
