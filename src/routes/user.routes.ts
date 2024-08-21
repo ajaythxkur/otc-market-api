@@ -14,4 +14,5 @@ userRouter.get('/asset/:address', UserController.getUserAsset);
 userRouter.get('/trade-history/:address', UserController.getTradeHistory);
 userRouter.put("/discord-notification-setting", UserController.changeDiscordNotficationSetting);
 userRouter.get("/leaderboard", UserController.getLeaderboard);
+
 export default userRouter;  

@@ -12,3 +12,14 @@ export const sendChannelEmbed = (embed: EmbedBuilder, channelId: string) => {
         console.log(error);
     }
 }
+
+export const sendUserEmbed = async (embed: EmbedBuilder, userId: string) => {
+    try {
+        const user = await client.users.fetch(userId);
+        if (user) {
+            user.send({ embeds: [embed] });
+        }
+    } catch (error) {
+        console.log(error);
+    }
+}

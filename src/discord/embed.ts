@@ -19,7 +19,7 @@ export const getTokenEmbed = ({ name, symbol, logo, onChainId, chain }: TokenPro
         ])
         .setColor(getRandomColor());
 }
-interface NewOfferProps {
+interface NewOfferAndOrderProps {
     offerType: "buy" | "sell"
     usdtPrice: number 
     amount: number
@@ -31,7 +31,7 @@ interface NewOfferProps {
     symbol: string
     explorerUrl: string
 }
-export const getNewOfferEmbed = ({ offerType, usdtPrice, amount, exTokenSymbol, onChainId, txHash, token, logo, symbol, explorerUrl }: NewOfferProps): EmbedBuilder => {
+export const getNewOfferEmbed = ({ offerType, usdtPrice, amount, exTokenSymbol, onChainId, txHash, token, logo, symbol, explorerUrl }: NewOfferAndOrderProps): EmbedBuilder => {
     return new EmbedBuilder()
         .setTitle(`New offer on ${symbol}`)
         .setDescription(`A ${offerType} offer has been added`)
@@ -42,4 +42,31 @@ export const getNewOfferEmbed = ({ offerType, usdtPrice, amount, exTokenSymbol, 
             { name: "Txn", value: `[View](${explorerUrl}${txHash})`, inline: true }
         ])
         .setColor(getRandomColor());
+}
+
+export const getNewOrderEmbed = ({ offerType: orderType, usdtPrice, amount, exTokenSymbol, onChainId: onChainOfferId, txHash, token, logo, symbol, explorerUrl }: NewOfferAndOrderProps): EmbedBuilder => {
+    return new EmbedBuilder()
+    .setTitle(`An order has beed added to your offer for ${symbol}`)
+    .setDescription(`A ${orderType} order has been added`)
+    .setURL(`${FRONTEND_URI}/dashboard/${token}?offer=${onChainOfferId}`).setImage(logo)
+    .addFields([
+        { name: "Amount", value: `${amount}`, inline: true },
+        { name: "Price", value: `${usdtPrice} ${exTokenSymbol}`, inline: true },
+        { name: "Txn", value: `[View](${explorerUrl}${txHash})`, inline: true }
+    ])
+    .setColor(getRandomColor());
+}
+
+interface OrderSettleProps {
+    userAddress: string;
+    onChainOfferId: string;
+    token: string;
+    symbol: string;
+}
+export const getOrderSettleEmbed = ({ userAddress, onChainOfferId, token, symbol }: OrderSettleProps): EmbedBuilder => {
+    return new EmbedBuilder()
+    .setTitle(`Your premarket order has been settled`)
+    .setDescription(`Order for ${symbol} settled by ${userAddress}`)
+    .setURL(`${FRONTEND_URI}/dashboard/${token}?offer=${onChainOfferId}`)
+    .setColor(getRandomColor());
 }

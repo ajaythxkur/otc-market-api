@@ -156,14 +156,14 @@ class TokenController {
       }
       const token = new Token({ ...body, network: config.network, ...confirmation.data });
       await token.save();
-      const embed = getTokenEmbed({
-        name: token.name,
-        symbol: token.symbol,
-        logo: token.logo,
-        onChainId: token.onChainId,
-        chain: network.name
-      });
-      await sendChannelEmbed(embed, tokenChannelId);
+      // const embed = getTokenEmbed({
+      //   name: token.name,
+      //   symbol: token.symbol,
+      //   logo: token.logo,
+      //   onChainId: token.onChainId,
+      //   chain: network.name
+      // });
+      // await sendChannelEmbed(embed, tokenChannelId);
       res.json({ message: "Token added successfully" })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
