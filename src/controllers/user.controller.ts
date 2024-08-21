@@ -208,8 +208,34 @@ class UserController {
     static async getUserAsset(req: Request, res: Response) {
         try {
             let address = req.params.address;
-            let orders = await Order.find({ $or: [ {buyer: address}, { seller: address }]}, "_id offer");
-            let offers = await Offer.find({ userAddress: address }, "_id");
+            const wallet = await Wallet.findOne({ address });
+            let user = null;
+            let wallets: any = []
+            if (wallet) {
+                user = await User.findOne({ _id: wallet.user }, "_id discordName discordAvatar discordNotification");
+                if (user) {
+                    const userWallets = await Wallet.find({ user: user.id }, "_id user network address").populate({
+                        path: "network",
+                        model: Network,
+                        select: "_id name iconUrl"
+                    });
+                    Object.assign(user, { wallets })
+                    wallets = userWallets
+                }
+            }
+            let orderCondition = [];
+            let offerCondition = [];
+            if (user && wallets) {
+                for (const wallet of wallets) {
+                    orderCondition.push({ buyer: wallet.address }, { seller: wallet.address });
+                    offerCondition.push({ userAddress: wallet.address });
+                }
+            } else {
+                orderCondition.push({ buyer: address }, { seller: address });
+                offerCondition.push({ userAddress: address })
+            }
+            let orders = await Order.find({ $or: orderCondition }, "_id offer");
+            let offers = await Offer.find({ $or: offerCondition }, "_id");
             let offersAsOfferId = _.map(offers, (offer) => offer.id.toString())
             let offerIdFromOrders = _.map(orders, (order) => order.offer.toString());
             let combinedIds = offerIdFromOrders.concat(offersAsOfferId)
@@ -275,8 +301,32 @@ class UserController {
 
     static async getTradeHistory(req: Request, res: Response) {
         try {
+            let { limit } = req.query;
             const address = req.params.address;
-            const orders = await Order.find({ $or: [{ buyer: address }, { seller: address }] }, "_id token amount orderType buyer seller offer status onChainId txHash").populate(
+            const wallet = await Wallet.findOne({ address });
+            let user = null;
+            let wallets: any = []
+            if (wallet) {
+                user = await User.findOne({ _id: wallet.user }, "_id discordName discordAvatar discordNotification");
+                if (user) {
+                    const userWallets = await Wallet.find({ user: user.id }, "_id user network address").populate({
+                        path: "network",
+                        model: Network,
+                        select: "_id name iconUrl"
+                    });
+                    Object.assign(user, { wallets })
+                    wallets = userWallets
+                }
+            }
+            let condition = [];
+            if (user && wallets) {
+                for (const wallet of wallets) {
+                    condition.push({ buyer: wallet.address }, { seller: wallet.address });
+                }
+            } else {
+                condition.push({ buyer: address }, { seller: address });
+            }
+            const orders = await Order.find({ $or: condition }, "_id token amount orderType buyer seller offer status onChainId txHash").populate(
                 {
                     path: "offer",
                     model: Offer,
@@ -296,7 +346,7 @@ class UserController {
                     model: Network,
                     select: "_id name iconUrl",
                 },
-            });
+            }).sort({ createdAt: -1 }).limit(limit ? Number(limit) : 0);
 
             res.json({ data: orders });
         } catch (error: any) {
