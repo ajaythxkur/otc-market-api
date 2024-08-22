@@ -10,11 +10,12 @@ import { Offer } from "../models/offer.models";
 import { ExToken } from "../models/exToken.models";
 import mongoose, {Schema} from "mongoose";
 import { LegendPoints } from "../models/legendPoints.models";
+import jwt from "jsonwebtoken"
+import { JWT_SECRET } from "../utils/env";
 class UserController {
     static async linkWallet(req: Request, res: Response) {
         try {
             const { primaryAddr, secAddr, primaryNetwork, secNetwork } = req.body;
-            console.log(req.body, "check");
             
             const secondaryAddressExists = await Wallet.findOne({ address: secAddr });
             if (secondaryAddressExists) {
@@ -37,8 +38,6 @@ class UserController {
             await secondaryWallet.save();
             res.json({ message: "Wallets linked successfully", data: user });
         } catch (error: any) {
-            console.log(error.message);
-            
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
@@ -60,6 +59,9 @@ class UserController {
                 select: "_id name iconUrl"
             });
             Object.assign(user, { wallets });
+            const token = jwt.sign({ id: user.id} , JWT_SECRET, {
+                expiresIn: "1h"
+            });
             let data = {
                 _id: user.id,
                 discordName: user.discordName,
@@ -67,7 +69,9 @@ class UserController {
                 discordNotification: user.discordNotification,
                 discordAvatar: user.discordAvatar,
                 wallets,
+                token
             }
+
             res.json({ data })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

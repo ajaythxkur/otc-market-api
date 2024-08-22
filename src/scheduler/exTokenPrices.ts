@@ -42,6 +42,7 @@ const getSolanaTokenPrices = async() => {
 
 async function getAptosPrice(){
     try {
+        console.log(`[Aptos Prices]: Fetching start!!`)
         const network = await Network.findOne({ name: "Aptos" });
         if(!network){
             throw new Error("No network");

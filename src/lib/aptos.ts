@@ -20,13 +20,12 @@ export class AptosPremarket {
                 type_arguments: [],
                 arguments: [feeWallet, feeSettle.toString(), feeCancel.toString()],
             };
-            console.log("Payload ready!!")
             const rawTxn = await this.client.generateTransaction(account.address(), payload);
-            console.log("Raw txn ready!!")
             const signedTransaction = await this.client.signTransaction(account, rawTxn);
-            console.log("Signed txn!!")
             const transactionResult = await this.client.submitTransaction(signedTransaction);
-            console.log("Transaction complete!!")
+            await this.client.waitForTransaction(transactionResult.hash);
+            // const completedTransaction = await this.client.getTransactionByHash(transactionResult.hash);
+
             return { done: true, data: { onChainId: ABI.address, txHash: transactionResult.hash } }
         } catch (error: any) {
             return { done: false, error: error.message }
@@ -44,6 +43,7 @@ export class AptosPremarket {
             const resourceType = `${ABI.address}::premarket::Controller`;
             const resource = await this.client.getAccountResource(`${resourceAddr}`, resourceType);
             const store = resource.data as Types.MoveStructValue & { token_counter: string };
+            console.log(store)
             const tokenId = Number(store.token_counter) + 1;
             const payload: Types.EntryFunctionPayload = {
                 function: `${ABI.address}::premarket::create_token`,
@@ -57,6 +57,7 @@ export class AptosPremarket {
             console.log("Signed txn!!")
             const transactionResult = await this.client.submitTransaction(signedTransaction);
             console.log("Transaction complete!!")
+            console.log({tokenId})
             return { done: true, data: { onChainId: tokenId.toString(), txHash: transactionResult.hash } }
         } catch (error: any) {
             return { done: false, error: error.message }
@@ -89,6 +90,7 @@ export class AptosPremarket {
             console.log("Transaction complete!!")
             await this.client.waitForTransaction(transactionResult.hash)
             const transaction = await this.client.getTransactionByHash(transactionResult.hash);
+            console.log(transaction.hash, "update token hash")
             if (transaction.hash)
                 return { done: true, data: { onChainId: 1, txHash: transactionResult.hash } }
         } catch (error: any) {

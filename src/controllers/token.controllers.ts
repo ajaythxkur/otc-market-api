@@ -206,7 +206,7 @@ class TokenController {
         if (!confirmation.done) {
           throw new Error(confirmation.error)
         }
-        await Token.findByIdAndUpdate({ _id: id }, confirmation.data);
+        await Token.findByIdAndUpdate({ _id: id }, {startsAt: body.startsAt, ...confirmation.data});
       }
       res.json({ message: "Token updated successfully" })
     } catch (error: any) {

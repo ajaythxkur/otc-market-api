@@ -8,3 +8,4 @@ export const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN as string;
 export const HELLO_MOON_BEARER = process.env.HELLO_MOON_BEARER as string;
 // key
 export const APTOS_SECRET_KEY = process.env.APTOS_SECRET_KEY as string;
+export const JWT_SECRET = process.env.JWT_SECRET as string;
