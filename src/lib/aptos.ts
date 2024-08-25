@@ -1,13 +1,18 @@
-import { AptosAccount, AptosClient, HexString, Types } from "aptos";
+// import { AptosAccount, AptosClient, HexString, Types } from "aptos";
+import { Account, Aptos, AptosConfig, Ed25519PrivateKey, MoveStructId, Network, } from "@aptos-labs/ts-sdk";
 import { APTOS_SECRET_KEY } from "../utils/env";
 import { ABI } from "../utils/ABI";
-const privateKeyBytes = HexString.ensure(APTOS_SECRET_KEY).toUint8Array(); // Private key is hex string
-const account = new AptosAccount(privateKeyBytes);
-const resourceAddr = "0xc21eef93e0188165bc9f303e7f8b7f24064db5e6981d1cd092ee4a4b84ac38af"
+import dayjs from "dayjs";
+import _ from "lodash";
+const account = Account.fromPrivateKey({ privateKey: new Ed25519PrivateKey(APTOS_SECRET_KEY) })
+const resourceAddr = account.accountAddress;
 export class AptosPremarket {
-    client: AptosClient;
-    constructor(rpcUrl: string) {
-        this.client = new AptosClient(rpcUrl);
+    // client: AptosClient;
+    aptos: Aptos;
+    constructor(_rpcUrl: string) {
+        const aptosConfig = new AptosConfig({ network: Network.DEVNET });
+        this.aptos = new Aptos(aptosConfig);
+        // this.aptos = new Aptos(new AptosConfig({ fullnode: rpcUrl }));
     }
     async createConfig(
         feeWallet: string,
@@ -15,18 +20,20 @@ export class AptosPremarket {
         feeCancel: number
     ) {
         try {
-            const payload: Types.EntryFunctionPayload = {
-                function: `${ABI.address}::premarket::create_config`,
-                type_arguments: [],
-                arguments: [feeWallet, feeSettle.toString(), feeCancel.toString()],
-            };
-            const rawTxn = await this.client.generateTransaction(account.address(), payload);
-            const signedTransaction = await this.client.signTransaction(account, rawTxn);
-            const transactionResult = await this.client.submitTransaction(signedTransaction);
-            await this.client.waitForTransaction(transactionResult.hash);
-            // const completedTransaction = await this.client.getTransactionByHash(transactionResult.hash);
-
-            return { done: true, data: { onChainId: ABI.address, txHash: transactionResult.hash } }
+            const rawTxn = await this.aptos.transaction.build.simple({
+                sender: account.accountAddress,
+                data: {
+                    function: `${ABI.address}::premarket::create_config`,
+                    typeArguments: [],
+                    functionArguments: [feeWallet, feeSettle.toString(), feeCancel.toString()],
+                }
+            });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
+            if (!response.success) {
+                throw new Error(response.vm_status)
+            }
+            return { done: true, data: { onChainId: ABI.address, txHash: response.hash } }
         } catch (error: any) {
             return { done: false, error: error.message }
         }
@@ -40,25 +47,25 @@ export class AptosPremarket {
         twitter?: string,
     ) {
         try {
-            const resourceType = `${ABI.address}::premarket::Controller`;
-            const resource = await this.client.getAccountResource(`${resourceAddr}`, resourceType);
-            const store = resource.data as Types.MoveStructValue & { token_counter: string };
-            console.log(store)
-            const tokenId = Number(store.token_counter) + 1;
-            const payload: Types.EntryFunctionPayload = {
-                function: `${ABI.address}::premarket::create_token`,
-                type_arguments: [],
-                arguments: [name, logo, symbol, website, twitter],
-            };
-            console.log("Payload ready!!")
-            const rawTxn = await this.client.generateTransaction(account.address(), payload);
-            console.log("Raw txn ready!!")
-            const signedTransaction = await this.client.signTransaction(account, rawTxn);
-            console.log("Signed txn!!")
-            const transactionResult = await this.client.submitTransaction(signedTransaction);
-            console.log("Transaction complete!!")
-            console.log({tokenId})
-            return { done: true, data: { onChainId: tokenId.toString(), txHash: transactionResult.hash } }
+            const resourceType: MoveStructId = `${ABI.address}::premarket::Controller`;
+            type Controller = { token_counter: string };
+            const resource = await this.aptos.getAccountResource<Controller>({ accountAddress: resourceAddr, resourceType });
+            const tokenId = Number(resource.token_counter) + 1;
+
+            const rawTxn = await this.aptos.transaction.build.simple({
+                sender: account.accountAddress,
+                data: {
+                    function: `${ABI.address}::premarket::create_token`,
+                    typeArguments: [],
+                    functionArguments: [name, logo, symbol, website, twitter]
+                }
+            });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
+            if (!response.success) {
+                throw new Error(response.vm_status)
+            }
+            return { done: true, data: { onChainId: tokenId.toString(), txHash: response.hash } };
         } catch (error: any) {
             return { done: false, error: error.message }
         }
@@ -76,25 +83,46 @@ export class AptosPremarket {
         status?: string,
     ) {
         try {
-            const payload: Types.EntryFunctionPayload = {
-                function: `${ABI.address}::premarket::update_token`,
-                type_arguments: [],
-                arguments: [token_id, name, logo, symbol, website, twitter, settle_duration ? settle_duration.toString() : settle_duration, fungible_asset, status],
-            };
-            console.log("Payload ready!!")
-            const rawTxn = await this.client.generateTransaction(account.address(), payload);
-            console.log("Raw txn ready!!")
-            const signedTransaction = await this.client.signTransaction(account, rawTxn);
-            console.log("Signed txn!!")
-            const transactionResult = await this.client.submitTransaction(signedTransaction);
-            console.log("Transaction complete!!")
-            await this.client.waitForTransaction(transactionResult.hash)
-            const transaction = await this.client.getTransactionByHash(transactionResult.hash);
-            console.log(transaction.hash, "update token hash")
-            if (transaction.hash)
-                return { done: true, data: { onChainId: 1, txHash: transactionResult.hash } }
+            const rawTxn = await this.aptos.transaction.build.simple({
+                sender: account.accountAddress,
+                data: {
+                    function: `${ABI.address}::premarket::update_token`,
+                    typeArguments: [],
+                    functionArguments: [token_id.toString(), name, logo, symbol, website, twitter, settle_duration ? settle_duration.toString() : settle_duration, fungible_asset, status]
+                }
+            });
+
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
+            if (!response.success) {
+                throw new Error(response.vm_status)
+            }
+            let data: any = {
+                name,
+                logo,
+                symbol,
+                website,
+                twitter,
+                settleDuration: settle_duration,
+                tokenAddress: fungible_asset,
+                status,
+            }
+            if (data.status) {
+                if(data.status === "1"){
+                    data.settleTime = dayjs().unix();
+                    data.status = "settle"
+                }
+                if(data.status === "2"){
+                    data.status = "cancelled"
+                }
+            }
+            return { done: true, data: _.omitBy(data, (value) => value === null || value === undefined) }
         } catch (error: any) {
+            // console.log(error)
             return { done: false, error: error.message }
         }
     }
 }
+
+
+

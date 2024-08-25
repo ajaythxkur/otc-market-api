@@ -1,5 +1,5 @@
 export const ABI = {
-  "address": "0x6e0a45da7d56176c09ba379167069a23c13778089d21d0c9abca7c1ead1534d4",
+  "address": "0xf55b164111dc1f62abf503da22ca129511d5f79fe7b4c3c3d084384b626d3d4",
   "name": "premarket",
   "friends": [],
   "exposed_functions": [
@@ -119,7 +119,7 @@ export const ABI = {
         "u64"
       ],
       "return": [
-        "0x1::object::Object<0x6e0a45da7d56176c09ba379167069a23c13778089d21d0c9abca7c1ead1534d4::premarket::Offer<T0>>"
+        "0x1::object::Object<0xf55b164111dc1f62abf503da22ca129511d5f79fe7b4c3c3d084384b626d3d4::premarket::Offer<T0>>"
       ]
     },
     {
@@ -151,7 +151,7 @@ export const ABI = {
         "u64"
       ],
       "return": [
-        "0x1::object::Object<0x6e0a45da7d56176c09ba379167069a23c13778089d21d0c9abca7c1ead1534d4::premarket::Order<T0>>"
+        "0x1::object::Object<0xf55b164111dc1f62abf503da22ca129511d5f79fe7b4c3c3d084384b626d3d4::premarket::Order<T0>>"
       ]
     },
     {
@@ -200,7 +200,7 @@ export const ABI = {
         "u64"
       ],
       "return": [
-        "0x1::object::Object<0x6e0a45da7d56176c09ba379167069a23c13778089d21d0c9abca7c1ead1534d4::premarket::Token>"
+        "0x1::object::Object<0xf55b164111dc1f62abf503da22ca129511d5f79fe7b4c3c3d084384b626d3d4::premarket::Token>"
       ]
     },
     {
@@ -281,6 +281,19 @@ export const ABI = {
         "u64"
       ],
       "return": []
+    },
+    {
+      "name": "ten_to_the_power_of",
+      "visibility": "public",
+      "is_entry": false,
+      "is_view": false,
+      "generic_type_params": [],
+      "params": [
+        "u8"
+      ],
+      "return": [
+        "u64"
+      ]
     },
     {
       "name": "update_token",

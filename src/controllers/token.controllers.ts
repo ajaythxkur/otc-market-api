@@ -334,11 +334,11 @@ class TokenController {
   static async getHotToken(_req: Request, res: Response) {
     try {
       const tokens = await Token.aggregate([
-        {
-          $match: {
-            status: "active"
-          }
-        },
+        // {
+        //   $match: {
+        //     status: "active"
+        //   }
+        // },
         {
           $lookup: {
             from: "offers",
@@ -472,6 +472,7 @@ class TokenController {
           $or: [{ status: "active", }, { status: "settle" }]
         }
       }
+      console.log(condition);
       const tokens = await Token.aggregate([
         {
           $match: condition
