@@ -7,6 +7,7 @@ import { Wallet, web3 } from "@coral-xyz/anchor";
 import { SOLANA_SECRET_KEY } from "../utils/env";
 import _ from "lodash"
 import { AptosPremarket } from "../lib/aptos";
+import * as bs58 from "bs58"
 class ConfigController {
     static async add(req: Request, res: Response) {
         try {
@@ -100,7 +101,10 @@ interface ICreateConfig {
 const createSolanaConfig = async(endpoint: string, data: ICreateConfig) => {
     try {
         const connection = new web3.Connection(endpoint);
-        const wallet = new Wallet(SOLANA_SECRET_KEY);
+        const keypair = web3.Keypair.fromSecretKey(bs58.default.decode(
+            SOLANA_SECRET_KEY
+        ))
+        const wallet = new Wallet(keypair);
         const program = new SolanaPremarket(connection, wallet).program;
         const feeWallet = new web3.PublicKey(data.feeWallet);
         const feeSettle = data.feeSettle;
@@ -128,7 +132,10 @@ interface IUpdateConfig {
 const updateSolanaConfig = async(endpoint: string, pda: string, data: IUpdateConfig) => {
     try {
         const connection = new web3.Connection(endpoint);
-        const wallet = new Wallet(SOLANA_SECRET_KEY);
+        const keypair = web3.Keypair.fromSecretKey(bs58.default.decode(
+            SOLANA_SECRET_KEY
+        ))
+        const wallet = new Wallet(keypair);
         const program = new SolanaPremarket(connection, wallet).program;
         const feeWallet = data.feeWallet ? new web3.PublicKey(data.feeWallet) : null;
         const feeSettle = data.feeSettle;

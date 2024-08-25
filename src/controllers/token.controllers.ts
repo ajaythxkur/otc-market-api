@@ -13,7 +13,7 @@ import { sendChannelEmbed, tokenChannelId } from "../discord/send-embed";
 import mongoose from "mongoose";
 import { AptosPremarket } from "../lib/aptos";
 
-
+import * as bs58 from "bs58"
 interface ICreateSolanaToken {
   name: string,
   logo: string,
@@ -24,7 +24,10 @@ interface ICreateSolanaToken {
 const createSolanaToken = async (endpoint: string, config: string, input: ICreateSolanaToken) => {
   try {
     const connection = new web3.Connection(endpoint);
-    const wallet = new Wallet(SOLANA_SECRET_KEY);
+    const keypair = web3.Keypair.fromSecretKey(bs58.default.decode(
+      SOLANA_SECRET_KEY
+  ))
+    const wallet = new Wallet(keypair);
     const program = new SolanaPremarket(connection, wallet).program;
     const configPda = new web3.PublicKey(config);
     const configAccount = await program.account.config.fetch(configPda);
@@ -64,7 +67,10 @@ export const TokenStatusConvertor = {
 const updateSolanaToken = async (endpoint: string, token: string, input: IUpdateSolanaToken) => {
   try {
     const connection = new web3.Connection(endpoint);
-    const wallet = new Wallet(SOLANA_SECRET_KEY);
+    const keypair = web3.Keypair.fromSecretKey(bs58.default.decode(
+      SOLANA_SECRET_KEY
+  ))
+    const wallet = new Wallet(keypair);
     const program = new SolanaPremarket(connection, wallet).program;
     const tokenPda = new web3.PublicKey(token);
     const tokenAccount = await program.account.tokenConfig.fetch(tokenPda);
@@ -99,7 +105,8 @@ const updateSolanaToken = async (endpoint: string, token: string, input: IUpdate
 const getSolDataFromPda = async (endpoint: string, token: string,) => {
   try {
     const connection = new web3.Connection(endpoint);
-    const wallet = new Wallet(SOLANA_SECRET_KEY);
+    const keypair = web3.Keypair.fromSecretKey(new TextEncoder().encode(SOLANA_SECRET_KEY))
+    const wallet = new Wallet(keypair);
     const program = new SolanaPremarket(connection, wallet).program;
     const tokenPda = new web3.PublicKey(token);
     const tokenAccount = await program.account.tokenConfig.fetch(tokenPda);
