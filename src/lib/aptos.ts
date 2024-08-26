@@ -1,4 +1,3 @@
-// import { AptosAccount, AptosClient, HexString, Types } from "aptos";
 import { Account, Aptos, AptosConfig, Ed25519PrivateKey, MoveStructId, Network, } from "@aptos-labs/ts-sdk";
 import { APTOS_SECRET_KEY } from "../utils/env";
 import { ABI } from "../utils/ABI";
@@ -6,8 +5,8 @@ import dayjs from "dayjs";
 import _ from "lodash";
 const account = Account.fromPrivateKey({ privateKey: new Ed25519PrivateKey(APTOS_SECRET_KEY) })
 const resourceAddr = account.accountAddress;
+const FEE_DENOMINATOR = Math.pow(10, 4);
 export class AptosPremarket {
-    // client: AptosClient;
     aptos: Aptos;
     constructor(_rpcUrl: string) {
         const aptosConfig = new AptosConfig({ network: Network.DEVNET });
@@ -20,12 +19,14 @@ export class AptosPremarket {
         feeCancel: number
     ) {
         try {
+            const fee_settle = feeSettle * FEE_DENOMINATOR;
+            const fee_cancel = feeCancel * FEE_DENOMINATOR;
             const rawTxn = await this.aptos.transaction.build.simple({
                 sender: account.accountAddress,
                 data: {
                     function: `${ABI.address}::premarket::create_config`,
                     typeArguments: [],
-                    functionArguments: [feeWallet, feeSettle.toString(), feeCancel.toString()],
+                    functionArguments: [feeWallet, fee_settle.toString(), fee_cancel.toString()],
                 }
             });
             const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
@@ -37,6 +38,14 @@ export class AptosPremarket {
         } catch (error: any) {
             return { done: false, error: error.message }
         }
+    }
+
+    async updateConfig(
+        feeWallet?: string,
+        feeSettle?: number,
+        feeCancel?: number,
+    ){
+
     }
 
     async createToken(

@@ -26,14 +26,17 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
     } else {
         console.log("inside exists buyer wallet")
         let user = await User.findById(buyerWallet.user);
-        let lp = await LegendPoints.findOne({ userId: user?.id });
-        if (!lp) {
-            const newLp = new LegendPoints({ userId: user?.id, points });
-            await newLp.save();
-        } else {
-            lp.points = lp.points + points;
-            await lp.save();
+        if(user){
+            let lp = await LegendPoints.findOne({ userId: user.id });
+            if (!lp) {
+                const newLp = new LegendPoints({ userId: user.id, points });
+                await newLp.save();
+            } else {
+                lp.points = lp.points + points;
+                await lp.save();
+            }
         }
+        
     }
     if (!sellerWallet) {
         console.log("inside seller wallet")
@@ -47,14 +50,17 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
         console.log("inside exists seller wallet")
 
         let user = await User.findById(sellerWallet.user);
-        let lp = await LegendPoints.findOne({ userId: user?.id });
-        if (!lp) {
-            const newLp = new LegendPoints({ userId: user?.id, points });
-            await newLp.save();
-        } else {
-            lp.points = lp.points + points;
-            await lp.save();
+        if(user){
+            let lp = await LegendPoints.findOne({ userId: user.id });
+            if (!lp) {
+                const newLp = new LegendPoints({ userId: user.id, points });
+                await newLp.save();
+            } else {
+                lp.points = lp.points + points;
+                await lp.save();
+            }
         }
+        
     }
 }
 class OrderController {

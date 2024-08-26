@@ -137,7 +137,7 @@ class OfferController {
                 }
             }
             let orders = await Order.find({ $or: orderCondition }, "_id offer");
-            let offers = await Offer.find({ userAddress: address }, "_id");
+            let offers = await Offer.find({ $or: condition }, "_id");
             let offersAsOfferId = _.map(offers, (offer) => offer.id.toString())
             let offerIdFromOrders = _.map(orders, (order) => order.offer.toString());
             let combinedIds = offerIdFromOrders.concat(offersAsOfferId)
