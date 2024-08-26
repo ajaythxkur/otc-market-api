@@ -10,7 +10,7 @@ tokenRouter.post("/add", AdminMiddleware, validateData(addTokenSchema), TokenCon
 tokenRouter.put("/update/:id", AdminMiddleware, TokenController.update);
 tokenRouter.get("/get", TokenController.getAll);
 tokenRouter.get("/get/:id", TokenController.get);
-tokenRouter.get("/decode/:id", TokenController.getViaOnChainId)
+// tokenRouter.get("/decode/:id", TokenController.getViaOnChainId)
 // premarket routes
 tokenRouter.get("/new-listing", TokenController.getNewListing);
 tokenRouter.get("/trending", TokenController.getTrendingToken);

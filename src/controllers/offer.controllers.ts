@@ -161,7 +161,7 @@ class OfferController {
                                 $filter: {
                                     input: "$relatedOrders",
                                     as: "order",
-                                    cond: { $eq: ["$$order.status", "settle"] }
+                                    cond: { $eq: ["$$order.status", "settled"] }
                                 }
                             }
                         },
