@@ -7,6 +7,10 @@ import connectDB from "./database/mongoose";
 
 const app: Express = express();
 app.use(express.json());
+// const corsOptions = {
+//     origin: 'http://localhost:3000/', // Replace with your frontend's URL
+//     optionsSuccessStatus: 200
+// };
 app.use(cors());
 app.use(helmet());
 connectDB();

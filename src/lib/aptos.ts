@@ -8,10 +8,9 @@ const resourceAddr = account.accountAddress;
 const FEE_DENOMINATOR = Math.pow(10, 4);
 export class AptosPremarket {
     aptos: Aptos;
-    constructor(_rpcUrl: string) {
-        const aptosConfig = new AptosConfig({ network: Network.DEVNET });
+    constructor(rpcUrl: string) {
+        const aptosConfig = new AptosConfig({ network: Network.DEVNET })
         this.aptos = new Aptos(aptosConfig);
-        // this.aptos = new Aptos(new AptosConfig({ fullnode: rpcUrl }));
     }
     async createConfig(
         feeWallet: string,
