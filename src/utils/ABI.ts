@@ -1,5 +1,5 @@
 export const ABI = {
-  "address": "0x1c78f93478a0e07e0e456225f70d670cb851ce58235844dc5c47aa0ef1a05bcd",
+  "address": "0x80c3d91f8c072fb9b573e29742ff37b103b7c67a984f22a44478c2b63b6c67c5",
   "name": "premarket",
   "friends": [],
   "exposed_functions": [
@@ -15,6 +15,23 @@ export const ABI = {
       ],
       "params": [
         "&signer",
+        "u64"
+      ],
+      "return": []
+    },
+    {
+      "name": "cancel_order",
+      "visibility": "public",
+      "is_entry": true,
+      "is_view": false,
+      "generic_type_params": [
+        {
+          "constraints": []
+        }
+      ],
+      "params": [
+        "&signer",
+        "address",
         "u64"
       ],
       "return": []
@@ -119,7 +136,7 @@ export const ABI = {
         "u64"
       ],
       "return": [
-        "0x1::object::Object<0x1c78f93478a0e07e0e456225f70d670cb851ce58235844dc5c47aa0ef1a05bcd::premarket::Offer<T0>>"
+        "0x1::object::Object<0x80c3d91f8c072fb9b573e29742ff37b103b7c67a984f22a44478c2b63b6c67c5::premarket::Offer<T0>>"
       ]
     },
     {
@@ -151,7 +168,7 @@ export const ABI = {
         "u64"
       ],
       "return": [
-        "0x1::object::Object<0x1c78f93478a0e07e0e456225f70d670cb851ce58235844dc5c47aa0ef1a05bcd::premarket::Order<T0>>"
+        "0x1::object::Object<0x80c3d91f8c072fb9b573e29742ff37b103b7c67a984f22a44478c2b63b6c67c5::premarket::Order<T0>>"
       ]
     },
     {
@@ -200,7 +217,7 @@ export const ABI = {
         "u64"
       ],
       "return": [
-        "0x1::object::Object<0x1c78f93478a0e07e0e456225f70d670cb851ce58235844dc5c47aa0ef1a05bcd::premarket::Token>"
+        "0x1::object::Object<0x80c3d91f8c072fb9b573e29742ff37b103b7c67a984f22a44478c2b63b6c67c5::premarket::Token>"
       ]
     },
     {
@@ -294,6 +311,20 @@ export const ABI = {
       "return": [
         "u64"
       ]
+    },
+    {
+      "name": "update_config",
+      "visibility": "public",
+      "is_entry": true,
+      "is_view": false,
+      "generic_type_params": [],
+      "params": [
+        "&signer",
+        "0x1::option::Option<address>",
+        "0x1::option::Option<u64>",
+        "0x1::option::Option<u64>"
+      ],
+      "return": []
     },
     {
       "name": "update_token",
