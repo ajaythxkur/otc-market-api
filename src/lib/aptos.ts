@@ -9,7 +9,7 @@ const FEE_DENOMINATOR = Math.pow(10, 4);
 export class AptosPremarket {
     aptos: Aptos;
     constructor(rpcUrl: string) {
-        const aptosConfig = new AptosConfig({ network: Network.DEVNET })
+        const aptosConfig = new AptosConfig({ network: Network.TESTNET })
         this.aptos = new Aptos(aptosConfig);
     }
     async createConfig(
