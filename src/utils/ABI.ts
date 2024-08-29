@@ -1,5 +1,5 @@
 export const ABI = {
-  "address": "0xf43b46109d8b1604cbd36aa7df98cd95815e19cbc74db7a70a1aead78acf2928",
+  "address": "0xa434fdc1f41ee9aeafe4f05928fe7729306b3ed0fa556f05efc878ceaed07a2b",
   "name": "premarket",
   "friends": [],
   "exposed_functions": [
