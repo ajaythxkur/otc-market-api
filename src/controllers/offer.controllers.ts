@@ -100,14 +100,15 @@ class OfferController {
 
     static async getTokenOffer(req: Request, res: Response) {
         try {
-            const { token, status } = req.query;
+            const { token, status, extraStatus } = req.query;
             let condition: any = {};
             if (token) {
                 condition.token = token
             }
-            if (status) {
-                condition.status = status
+            if (status && extraStatus) {
+                condition.$or = [{status},{status:extraStatus}]
             }
+            console.log(condition)
             const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
             res.json({ data: offers })
         } catch (error: any) {

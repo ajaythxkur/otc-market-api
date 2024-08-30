@@ -11,7 +11,7 @@ cron.schedule("* * 1 * * *", () => {
     getAptosPrice()
 })
 
-const getSolanaTokenPrices = async() => {
+export const getSolanaTokenPrices = async() => {
 
     try {
         console.log(`[Solana Prices]: Fetching start!!`)
@@ -40,7 +40,7 @@ const getSolanaTokenPrices = async() => {
     }
 }
 
-async function getAptosPrice(){
+export async function getAptosPrice(){
     try {
         console.log(`[Aptos Prices]: Fetching start!!`)
         const network = await Network.findOne({ name: "Aptos" });
