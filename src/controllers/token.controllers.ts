@@ -573,15 +573,9 @@ class TokenController {
           }
         },
         {
-          $lookup: {
-            from: "networks",
-            localField: "network",
-            foreignField: "_id",
-            as: "network"
+          $sort: {
+            createdAt: -1
           }
-        },
-        {
-          $unwind: "$network"
         },
         {
           $addFields: {
@@ -610,7 +604,13 @@ class TokenController {
             volAll: {
               $ifNull: [
                 {
-                  $sum: "$offers.usdtPrice"
+                  $sum: {
+                    $map: {
+                      input: "$offers",
+                      as: "offer",
+                      in: { $multiply: ["$$offer.usdtPrice", "$$offer.amount"] }
+                    }
+                  }
                 },
                 0
               ]
@@ -622,13 +622,25 @@ class TokenController {
                     $filter: {
                       input: "$offers",
                       as: "offer",
-                      cond: { $gt: ["$$NOW", { $subtract: ["$$offer.createdAt", 24 * 60 * 60 * 1000] }] }
+                      cond: {
+                        $gt: ["$$offer.createdAt", new Date(Date.now() - 24 * 60 * 60 * 1000)]
+                      }
                     }
                   }
                 },
-                in: { $ifNull: [{ $sum: "$last24hOffers.usdtPrice" }, 0] }
+                in: {
+                  $ifNull: [{
+                    $sum: {
+                      $map: {
+                        input: "$offers",
+                        as: "offer",
+                        in: { $multiply: ["$$offer.usdtPrice", "$$offer.amount"] }
+                      }
+                    }
+                  }, 0]
+                }
               }
-            },
+            }
           }
         },
         {
@@ -660,17 +672,22 @@ class TokenController {
           }
         },
         {
+          $lookup: {
+            from: "networks",
+            localField: "network",
+            foreignField: "_id",
+            as: "network"
+          }
+        },
+        {
+          $unwind: "$network"
+        },
+        {
           $project: {
             _id: 1,
             name: 1,
             logo: 1,
             symbol: 1,
-            network: {
-              _id: "$network._id",
-              name: "$network.name",
-              iconUrl: "$network.iconUrl",
-              explorerUrl: "$network.explorerUrl",
-            },
             lastPrice: 1,
             lastPriceChange: 1,
             volAll: 1,
@@ -686,8 +703,15 @@ class TokenController {
                 null
               ]
             },
+
             status: 1,
             settleDuration: 1,
+            network: {
+              _id: "$network._id",
+              name: "$network.name",
+              iconUrl: "$network.iconUrl",
+              explorerUrl: "$network.explorerUrl",
+            },
           }
         }
       ]);
