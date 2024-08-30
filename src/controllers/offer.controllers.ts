@@ -109,7 +109,7 @@ class OfferController {
                 condition.$or = [{status},{status:extraStatus}]
             }
             console.log(condition)
-            const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
+            const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount status filledAmount offerType isFullMatch userAddress createdAt onChainId").populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
             res.json({ data: offers })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
