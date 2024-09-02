@@ -17,7 +17,7 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
     let sellerWallet = await Wallet.findOne({ address: seller });
     if (!buyerWallet) {
         console.log("inside buyer wallet")
-        const user = new User();
+        const user = new User({ discordNotification: false });
         await user.save();
         const wallet = new Wallet({ user: user.id, address: buyer, network });
         await wallet.save();
@@ -40,7 +40,7 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
     }
     if (!sellerWallet) {
         console.log("inside seller wallet")
-        const user = new User();
+        const user = new User({ discordNotification: false });
         await user.save();
         const wallet = new Wallet({ userId: user.id, address: buyer, network });
         await wallet.save();
