@@ -42,7 +42,7 @@ async function giveLegendsPoints(points: number, buyer: string, seller: string, 
         console.log("inside seller wallet")
         const user = new User({ discordNotification: false });
         await user.save();
-        const wallet = new Wallet({ userId: user.id, address: buyer, network });
+        const wallet = new Wallet({ user: user.id, address: buyer, network });
         await wallet.save();
         const lp = new LegendPoints({ userId: user.id, points });
         await lp.save()
