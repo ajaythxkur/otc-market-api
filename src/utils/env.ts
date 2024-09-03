@@ -9,3 +9,4 @@ export const HELLO_MOON_BEARER = process.env.HELLO_MOON_BEARER as string;
 export const APTOS_SECRET_KEY = process.env.APTOS_SECRET_KEY as string;
 export const JWT_SECRET = process.env.JWT_SECRET as string;
 export const TRADING_CHANNEL = process.env.TRADING_CHANNEL as string;
+export const EVM_SECRET_KEY = process.env.EVM_SECRET_KEY as string;
