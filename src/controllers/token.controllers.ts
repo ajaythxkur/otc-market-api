@@ -59,17 +59,17 @@ class TokenController {
         throw new Error("Incorrect network id in config")
       }
       let confirmation;
-      if(network.name === "Solana"){
+      if (network.name === "Solana") {
         const anchor = new AnchorPremarket(network.rpcUrl);
         confirmation = await anchor.createToken(body.name, body.logo, body.symbol, body.website, body.twitter);
       }
-      if(network.name === "Aptos"){
+      if (network.name === "Aptos") {
         const aptos = new AptosPremarket(network.rpcUrl);
         confirmation = await aptos.createToken(body.name, body.logo, body.symbol, body.website, body.twitter)
       }
-      if(!confirmation){
+      if (!confirmation) {
         throw new Error("Nothing to add")
-    }
+      }
       if (!confirmation.done) {
         throw new Error(confirmation.error)
       }
@@ -105,28 +105,28 @@ class TokenController {
         await Token.findByIdAndUpdate({ _id: id }, { status: "ended" });
       } else {
         let confirmation;
-        if(network.name === "Solana"){
+        if (network.name === "Solana") {
           const anchor = new AnchorPremarket(network.rpcUrl);
           confirmation = await anchor.updateToken(token.onChainId, body.name, body.logo, body.symbol, body.website, body.twitter, body.settleDuration, body.tokenAddress, body.status);
         }
-        if(network.name === "Aptos"){
+        if (network.name === "Aptos") {
           const aptos = new AptosPremarket(network.rpcUrl);
           let status;
-          if(body.status === "settle"){
+          if (body.status === "settle") {
             status = "1"
-          } 
-          if(body.status === "ended"){
+          }
+          if (body.status === "ended") {
             status = "2";
           }
           confirmation = await aptos.updateToken(token.onChainId, body.name, body.logo, body.symbol, body.website, body.twitter, body.settleDuration, body.tokenAddress, status);
         }
-        if(!confirmation){
+        if (!confirmation) {
           throw new Error("Nothing to update")
         }
         if (!confirmation.done) {
           throw new Error(confirmation.error)
         }
-        await Token.findByIdAndUpdate({ _id: id }, {startsAt: body.startsAt, ...confirmation.data});
+        await Token.findByIdAndUpdate({ _id: id }, { startsAt: body.startsAt, ...confirmation.data });
       }
       res.json({ message: "Token updated successfully" })
     } catch (error: any) {
@@ -483,9 +483,16 @@ class TokenController {
                 if: { $eq: ["$previousPrice", 0] },
                 then: 0,
                 else: {
-                  $divide: [
-                    { $subtract: ["$lastPrice", "$previousPrice"] },
-                    "$previousPrice"
+                  $multiply: [
+                    {
+                      $divide: [
+                        // { $subtract: ["$lastPrice", "$previousPrice"] },
+                        // "$previousPrice"
+                        { $subtract: [{ $toDouble: "$lastPrice" }, { $toDouble: "$previousPrice" }] },
+                        { $toDouble: "$previousPrice" }
+                      ]
+                    },
+                    100
                   ]
                 }
               }
@@ -495,10 +502,18 @@ class TokenController {
                 if: { $eq: ["$vol24h", 0] },
                 then: 0,
                 else: {
-                  $divide: [
-                    { $subtract: ["$volAll", "$vol24h"] },
-                    "$vol24h"
+                  $multiply: [
+                    {
+                      $divide: [
+                        // { $subtract: ["$volAll", "$vol24h"] },
+                        // "$vol24h"
+                        { $subtract: [{ $toDouble: "$volAll" }, { $toDouble: "$vol24h" }] },
+                        { $toDouble: "$vol24h" }
+                      ]
+                    },
+                    100
                   ]
+
                 }
               }
             }
@@ -650,9 +665,16 @@ class TokenController {
                 if: { $eq: ["$previousPrice", 0] },
                 then: 0,
                 else: {
-                  $divide: [
-                    { $subtract: ["$lastPrice", "$previousPrice"] },
-                    "$previousPrice"
+                  $multiply: [
+                    {
+                      $divide: [
+                        // { $subtract: ["$lastPrice", "$previousPrice"] },
+                        // "$previousPrice"
+                        { $subtract: [{ $toDouble: "$lastPrice" }, { $toDouble: "$previousPrice" }] },
+                        { $toDouble: "$previousPrice" }
+                      ]
+                    },
+                    100
                   ]
                 }
               }
@@ -662,10 +684,18 @@ class TokenController {
                 if: { $eq: ["$vol24h", 0] },
                 then: 0,
                 else: {
-                  $divide: [
-                    { $subtract: ["$volAll", "$vol24h"] },
-                    "$vol24h"
+                  $multiply: [
+                    {
+                      $divide: [
+                        // { $subtract: ["$volAll", "$vol24h"] },
+                        // "$vol24h"
+                        { $subtract: [{ $toDouble: "$volAll" }, { $toDouble: "$vol24h" }] },
+                        { $toDouble: "$vol24h" }
+                      ]
+                    },
+                    100
                   ]
+
                 }
               }
             }
