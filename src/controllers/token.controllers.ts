@@ -170,7 +170,7 @@ class TokenController {
 
   static async getNewListing(_req: Request, res: Response) {
     try {
-      const tokens = await Token.find({}, "_id name logo symbol").sort({ createdAt: -1 }).populate("network", "_id name iconUrl");
+      const tokens = await Token.find({}, "_id name logo symbol").limit(6).sort({ createdAt: -1 }).populate("network", "_id name iconUrl");
       res.json({ data: tokens })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
