@@ -170,16 +170,20 @@ class TokenController {
 
   static async getNewListing(_req: Request, res: Response) {
     try {
-      const tokens = await Token.find({}, "_id name logo symbol").limit(6).sort({ createdAt: -1 }).populate("network", "_id name iconUrl");
+      const tokens = await Token.find({}, "_id name logo symbol status").limit(6).sort({ createdAt: -1 }).populate("network", "_id name iconUrl");
       res.json({ data: tokens })
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
     }
   }
 
-  static async getTrendingToken(_req: Request, res: Response) {
+  static async getTrendingToken(req: Request, res: Response) {
     try {
+      const { limit } = req.query;
       const tokens = await Token.aggregate([
+        {
+          $limit: limit ? Number(limit) : 6,
+        },
         {
           $lookup: {
             from: "offers",
@@ -241,7 +245,8 @@ class TokenController {
             symbol: 1,
             lastPrice: 1,
             volAll: 1,
-            network: { _id: '$network._id', name: '$network.name', iconUrl: '$network.iconUrl' }
+            network: { _id: '$network._id', name: '$network.name', iconUrl: '$network.iconUrl' },
+            status: 1,
           }
         }
       ])
@@ -251,14 +256,18 @@ class TokenController {
     }
   }
 
-  static async getHotToken(_req: Request, res: Response) {
+  static async getHotToken(req: Request, res: Response) {
     try {
+      const { limit } = req.query;
       const tokens = await Token.aggregate([
         // {
         //   $match: {
         //     status: "active"
         //   }
         // },
+        {
+          $limit: limit ? Number(limit) : 6,
+        },
         {
           $lookup: {
             from: "offers",
@@ -465,7 +474,7 @@ class TokenController {
                   $ifNull: [{
                     $sum: {
                       $map: {
-                        input: "$offers",
+                        input: "$$last24hOffers", // Use last24hOffers here
                         as: "offer",
                         in: { $multiply: ["$$offer.usdtPrice", "$$offer.amount"] }
                       }
@@ -473,7 +482,7 @@ class TokenController {
                   }, 0]
                 }
               }
-            }
+            }            
           }
         },
         {
@@ -647,7 +656,7 @@ class TokenController {
                   $ifNull: [{
                     $sum: {
                       $map: {
-                        input: "$offers",
+                        input: "$$last24hOffers", // Use last24hOffers here
                         as: "offer",
                         in: { $multiply: ["$$offer.usdtPrice", "$$offer.amount"] }
                       }
@@ -655,7 +664,7 @@ class TokenController {
                   }, 0]
                 }
               }
-            }
+            }            
           }
         },
         {
