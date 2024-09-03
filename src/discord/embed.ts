@@ -38,7 +38,7 @@ export const getNewOfferEmbed = ({ offerType, usdtPrice, amount, exTokenSymbol, 
         .setURL(`${FRONTEND_URI}/premarket/${token}?offer=${onChainId}`).setImage(logo)
         .addFields([
             { name: "Amount", value: `${amount}`, inline: true },
-            { name: "Price", value: `${usdtPrice} ${exTokenSymbol}`, inline: true },
+            { name: "Price", value: `$${usdtPrice}`, inline: true },
             { name: "Txn", value: `[View](${explorerUrl}${txHash})`, inline: true }
         ])
         .setColor(getRandomColor());
@@ -51,7 +51,7 @@ export const getNewOrderEmbed = ({ offerType: orderType, usdtPrice, amount, exTo
     .setURL(`${FRONTEND_URI}/dashboard/${token}?offer=${onChainOfferId}`).setImage(logo)
     .addFields([
         { name: "Amount", value: `${amount}`, inline: true },
-        { name: "Price", value: `${usdtPrice} ${exTokenSymbol}`, inline: true },
+        { name: "Price", value: `$${usdtPrice}`, inline: true },
         { name: "Txn", value: `[View](${explorerUrl}${txHash})`, inline: true }
     ])
     .setColor(getRandomColor());
