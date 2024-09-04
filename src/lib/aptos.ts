@@ -44,7 +44,26 @@ export class AptosPremarket {
         feeSettle?: number,
         feeCancel?: number,
     ){
-
+        try {
+            const fee_settle = feeSettle ? (feeSettle * FEE_DENOMINATOR).toString() : undefined;
+            const fee_cancel = feeCancel ? (feeCancel * FEE_DENOMINATOR).toString() : undefined;
+            const rawTxn = await this.aptos.transaction.build.simple({
+                sender: account.accountAddress,
+                data: {
+                    function: `${ABI.address}::premarket::update_config`,
+                    typeArguments: [],
+                    functionArguments: [feeWallet, fee_settle, fee_cancel],
+                }
+            });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
+            if (!response.success) {
+                throw new Error(response.vm_status)
+            }
+            return { done: true, data: _.omitBy({ feeWallet, feeSettle, feeCancel }, _.isNull) }
+        } catch (error: any) {
+            return { done: false, error: error.message }
+        }
     }
 
     async createToken(

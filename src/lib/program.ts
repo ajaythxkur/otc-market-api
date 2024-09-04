@@ -72,7 +72,7 @@ export class AnchorPremarket {
                     feeWallet: fee_wallet,
                     feeSettle: fee_settle,
                     feeCancel: fee_cancel
-                })
+                }, _.isNull)
             };
         } catch (error: any) {
             return { done: false, error: error.message }
