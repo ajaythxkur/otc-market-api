@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import { Network } from "../models/network.models";
 import _ from "lodash"
 import { ExToken } from "../models/exToken.models";
-import { getAptosPrice, getSolanaTokenPrices } from "../scheduler/exTokenPrices";
+import { getAptosPrice, getMovementPrice, getSolanaTokenPrices } from "../scheduler/exTokenPrices";
 class ExTokenController {
     static async add(req: Request, res: Response) {
         try {
@@ -15,10 +15,13 @@ class ExTokenController {
             const token = new ExToken(req.body);
             await token.save();
             if(exists.name === "Solana"){
-                await getSolanaTokenPrices()
+                await getSolanaTokenPrices();
             }
             if(exists.name === "Aptos"){
-                await getAptosPrice()
+                await getAptosPrice();
+            }
+            if(exists.name === "Movement"){
+                await getMovementPrice();
             }
             res.json({ message: "Ex Token added successfully" })
         } catch (error: any) {

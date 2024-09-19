@@ -4,7 +4,9 @@ export const addNetworkSchema = z.object({
     name: z.string(),
     rpcUrl: z.string(),
     explorerUrl: z.string(),
-    iconUrl: z.string()
+    iconUrl: z.string(),
+    chainId: z.number(),
+    type: z.string(),
 }) 
 
 export const updateNetworkSchema = addNetworkSchema;

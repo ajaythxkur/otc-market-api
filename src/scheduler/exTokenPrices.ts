@@ -54,5 +54,20 @@ export async function getAptosPrice(){
     }
 }
 
+export async function getMovementPrice(){
+    try {
+        console.log(`[Movement Prices]: Fetching start!!`)
+        const network = await Network.findOne({ name: "Movement" });
+        if(!network){
+            throw new Error("No network");
+        }
+        const response = await axios.get("https://api.binance.com/api/v3/ticker/price?symbol=APTUSDT");
+        await ExToken.updateOne({ symbol: "MOVE"}, { pricePerUsdt: response.data.price * Math.pow(10, 6) })
+    } catch (error: any) {
+        console.log(`[Aptos prices]: fetch failed ${error.message}`)
+    }
+}
+
 getSolanaTokenPrices();
 getAptosPrice()
+getMovementPrice()

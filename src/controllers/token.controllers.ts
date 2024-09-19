@@ -63,8 +63,8 @@ class TokenController {
         const anchor = new AnchorPremarket(network.rpcUrl);
         confirmation = await anchor.createToken(body.name, body.logo, body.symbol, body.website, body.twitter);
       }
-      if (network.name === "Aptos") {
-        const aptos = new AptosPremarket(network.rpcUrl);
+      if (network.name === "Aptos" || network.name === "Movement") {
+        const aptos = new AptosPremarket(network);
         confirmation = await aptos.createToken(body.name, body.logo, body.symbol, body.website, body.twitter)
       }
       if (!confirmation) {
@@ -109,8 +109,8 @@ class TokenController {
           const anchor = new AnchorPremarket(network.rpcUrl);
           confirmation = await anchor.updateToken(token.onChainId, body.name, body.logo, body.symbol, body.website, body.twitter, body.settleDuration, body.tokenAddress, body.status);
         }
-        if (network.name === "Aptos") {
-          const aptos = new AptosPremarket(network.rpcUrl);
+        if (network.name === "Aptos" || network.name == "Movement") {
+          const aptos = new AptosPremarket(network);
           let status;
           if (body.status === "settle") {
             status = "1"
@@ -569,6 +569,7 @@ class TokenController {
               iconUrl: "$network.iconUrl",
               explorerUrl: "$network.explorerUrl",
             },
+            tokenAddress: 1,
           }
         }
       ]);
@@ -751,6 +752,7 @@ class TokenController {
               iconUrl: "$network.iconUrl",
               explorerUrl: "$network.explorerUrl",
             },
+            tokenAddress: 1,
           }
         }
       ]);

@@ -1,3 +1,4 @@
+import { NetworkToNetworkName } from "@aptos-labs/ts-sdk";
 
 export const MONGO_URL = process.env.MONGO_URL as string;
 export const ADMIN_SECRET = process.env.ADMIN_SECRET as string;
@@ -9,3 +10,8 @@ export const HELLO_MOON_BEARER = process.env.HELLO_MOON_BEARER as string;
 export const APTOS_SECRET_KEY = process.env.APTOS_SECRET_KEY as string;
 export const JWT_SECRET = process.env.JWT_SECRET as string;
 export const TRADING_CHANNEL = process.env.TRADING_CHANNEL as string;
+// New
+export const APTOS_ABI = process.env.APTOS_ABI as string;
+export const MOVEMENT_ABI = process.env.MOVEMENT_ABI as string;
+export const MOVEMENT_SECRET_KEY = process.env.MOVEMENT_SECRET_KEY as string;
+

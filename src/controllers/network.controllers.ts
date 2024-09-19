@@ -51,7 +51,7 @@ class NetworkController {
 
     static async getAllNetwork(_req: Request, res: Response){
         try {
-            const networks = await Network.find({}, "_id name iconUrl rpcUrl explorerUrl");
+            const networks = await Network.find({}, "_id name iconUrl rpcUrl explorerUrl chainId type");
             res.json({ data: networks })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

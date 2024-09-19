@@ -30,7 +30,6 @@ const exTokenSchema = new Schema<IExToken>({
     tokenAddress: {
         type: String,
         required: [true, "Token name is required"],
-        unique: true
     },
     pricePerUsdt: {
         type: Number,

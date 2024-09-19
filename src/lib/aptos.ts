@@ -1,16 +1,26 @@
-import { Account, Aptos, AptosConfig, Ed25519PrivateKey, MoveStructId, Network, } from "@aptos-labs/ts-sdk";
-import { APTOS_SECRET_KEY } from "../utils/env";
-import { ABI } from "../utils/ABI";
+import { Account, Aptos, AptosConfig, Ed25519PrivateKey, Serializer, Network, NetworkToNetworkName, Ed25519Account, Deserializer } from "@aptos-labs/ts-sdk";
+import { APTOS_SECRET_KEY, MOVEMENT_ABI, APTOS_ABI, MOVEMENT_SECRET_KEY } from "../utils/env";
 import dayjs from "dayjs";
 import _ from "lodash";
-const account = Account.fromPrivateKey({ privateKey: new Ed25519PrivateKey(APTOS_SECRET_KEY) })
-const resourceAddr = account.accountAddress;
+import { INetwork } from "../models/network.models";
 const FEE_DENOMINATOR = Math.pow(10, 4);
 export class AptosPremarket {
     aptos: Aptos;
-    constructor(rpcUrl: string) {
-        const aptosConfig = new AptosConfig({ network: Network.MAINNET })
+    abi: string;
+    account: Ed25519Account;
+    constructor(dbNetwork: INetwork) {
+        if(dbNetwork.name === "Movement"){
+            const movementConfig = new AptosConfig({ network: Network.CUSTOM, fullnode: dbNetwork.rpcUrl });
+            this.aptos = new Aptos(movementConfig);
+            this.abi = MOVEMENT_ABI;
+            this.account = Account.fromPrivateKey({ privateKey: new Ed25519PrivateKey(MOVEMENT_SECRET_KEY) })
+            return;
+        }
+        const network = NetworkToNetworkName[dbNetwork.type];
+        const aptosConfig = new AptosConfig({ network });
         this.aptos = new Aptos(aptosConfig);
+        this.account = Account.fromPrivateKey({ privateKey: new Ed25519PrivateKey(APTOS_SECRET_KEY) })
+        this.abi = APTOS_ABI
     }
     async createConfig(
         feeWallet: string,
@@ -21,19 +31,19 @@ export class AptosPremarket {
             const fee_settle = feeSettle * FEE_DENOMINATOR;
             const fee_cancel = feeCancel * FEE_DENOMINATOR;
             const rawTxn = await this.aptos.transaction.build.simple({
-                sender: account.accountAddress,
+                sender: this.account.accountAddress,
                 data: {
-                    function: `${ABI.address}::premarket::create_config`,
+                    function: `${this.abi}::premarket_v2::create_config`,
                     typeArguments: [],
                     functionArguments: [feeWallet, fee_settle.toString(), fee_cancel.toString()],
                 }
             });
-            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: this.account, transaction: rawTxn });
             const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
             if (!response.success) {
                 throw new Error(response.vm_status)
             }
-            return { done: true, data: { onChainId: ABI.address, txHash: response.hash } }
+            return { done: true, data: { onChainId: this.abi, txHash: response.hash } }
         } catch (error: any) {
             return { done: false, error: error.message }
         }
@@ -48,14 +58,14 @@ export class AptosPremarket {
             const fee_settle = feeSettle ? (feeSettle * FEE_DENOMINATOR).toString() : undefined;
             const fee_cancel = feeCancel ? (feeCancel * FEE_DENOMINATOR).toString() : undefined;
             const rawTxn = await this.aptos.transaction.build.simple({
-                sender: account.accountAddress,
+                sender: this.account.accountAddress,
                 data: {
-                    function: `${ABI.address}::premarket::update_config`,
+                    function: `${this.abi}::premarket_v2::update_config`,
                     typeArguments: [],
                     functionArguments: [feeWallet, fee_settle, fee_cancel],
                 }
             });
-            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: this.account, transaction: rawTxn });
             const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
             if (!response.success) {
                 throw new Error(response.vm_status)
@@ -74,56 +84,95 @@ export class AptosPremarket {
         twitter?: string,
     ) {
         try {
-            const resourceType: MoveStructId = `${ABI.address}::premarket::Controller`;
-            type Controller = { token_counter: string };
-            const resource = await this.aptos.getAccountResource<Controller>({ accountAddress: resourceAddr, resourceType });
-            const tokenId = Number(resource.token_counter) + 1;
-
             const rawTxn = await this.aptos.transaction.build.simple({
-                sender: account.accountAddress,
+                sender: this.account.accountAddress,
                 data: {
-                    function: `${ABI.address}::premarket::create_token`,
+                    function: `${this.abi}::premarket_v2::create_token`,
                     typeArguments: [],
                     functionArguments: [name, logo, symbol, website, twitter]
                 }
             });
-            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: this.account, transaction: rawTxn });
             const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
             if (!response.success) {
                 throw new Error(response.vm_status)
             }
-            return { done: true, data: { onChainId: tokenId.toString(), txHash: response.hash } };
+            const transaction = await this.aptos.getTransactionByHash({ transactionHash: response.hash });
+            const eventType = `${this.abi}::premarket_v2::TokenEvent`;
+            let onChainId: string | null = null;
+            if (transaction.type === "user_transaction") {
+                const event = transaction.events.find((event) => event.type === eventType);
+                if (event) {
+                    onChainId = event.data["object"];
+                }
+            }
+            return { done: true, data: { onChainId, txHash: response.hash } };
         } catch (error: any) {
             return { done: false, error: error.message }
         }
     }
 
     async updateToken(
-        token_id: string,
+        token: string,
         name?: string,
         logo?: string,
         symbol?: string,
         website?: string,
         twitter?: string,
         settle_duration?: number,
-        fungible_asset?: string,
+        asset?: string,
         status?: string,
     ) {
         try {
+            let coin_type;
+            let metadata;
+            if(asset){
+                const result = await this.aptos.getFungibleAssetMetadata({
+                    options: {
+                        where: {
+                            asset_type: {
+                                _in: [asset]
+                            },
+                        },
+                    }
+                });
+                if(result.length > 0){
+                    const coin = result[0];
+                    if(coin.token_standard === "v1"){
+                        coin_type = coin.asset_type;
+                    }
+                    if(coin.token_standard === "v2"){
+                        metadata = asset;
+                    }
+                }
+            }
+            const functionArguments = [
+                token,
+                name,
+                logo,
+                symbol,
+                website,
+                twitter,
+                settle_duration,
+                status,
+                coin_type,
+                metadata
+            ];
             const rawTxn = await this.aptos.transaction.build.simple({
-                sender: account.accountAddress,
+                sender: this.account.accountAddress,
                 data: {
-                    function: `${ABI.address}::premarket::update_token`,
+                    function: `${this.abi}::premarket_v2::update_token`,
                     typeArguments: [],
-                    functionArguments: [token_id.toString(), name, logo, symbol, website, twitter, settle_duration ? settle_duration.toString() : settle_duration, fungible_asset, status]
+                    functionArguments,
                 }
             });
 
-            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: account, transaction: rawTxn });
+            const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: this.account, transaction: rawTxn });
             const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
             if (!response.success) {
                 throw new Error(response.vm_status)
             }
+            console.log(response.hash)
             let data: any = {
                 name,
                 logo,
@@ -131,7 +180,7 @@ export class AptosPremarket {
                 website,
                 twitter,
                 settleDuration: settle_duration,
-                tokenAddress: fungible_asset,
+                tokenAddress: asset,
                 status,
             }
             if (data.status) {

@@ -23,8 +23,8 @@ class ConfigController {
                 const solana = new AnchorPremarket(network.rpcUrl);
                 confirmation = await solana.createConfig(data.feeWallet, data.feeSettle, data.feeCancel);
             }
-            if(network.name === "Aptos"){
-                const aptos = new AptosPremarket(network.rpcUrl)
+            if(network.name === "Aptos" || network.name === "Movement"){
+                const aptos = new AptosPremarket(network)
                 confirmation = await aptos.createConfig(data.feeWallet, data.feeSettle, data.feeCancel);
             }
             if(!confirmation){
@@ -60,8 +60,8 @@ class ConfigController {
                 const solana = new AnchorPremarket(network.rpcUrl);
                 confirmation = await solana.updateConfig(body.feeWallet, body.feeSettle, body.feeCancel);
             }
-            if(network.name === "Aptos"){
-                const aptos = new AptosPremarket(network.rpcUrl)
+            if(network.name === "Aptos" || network.name === "Movement"){
+                const aptos = new AptosPremarket(network)
                 confirmation = await aptos.updateConfig(body.feeWallet, body.feeSettle, body.feeCancel);
             }
             if(!confirmation){
