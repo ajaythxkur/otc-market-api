@@ -90,9 +90,12 @@ class OrderController {
             await offer.save();
             const order = new Order({ ...body, token: offer.token });
             await order.save();
-            let points = Math.round(offer.usdtPrice * order.amount);
-            await giveLegendsPoints(points, body.buyer, body.seller, offer.network);
-            
+            const network = await Network.findById(offer.network)
+            if(network && network.name !== "Movement"){
+                let points = Math.round(offer.usdtPrice * order.amount);
+                await giveLegendsPoints(points, body.buyer, body.seller, offer.network);
+            }
+           
             //sending discord messages
             const wallet = await Wallet.findOne({ address: offer.userAddress });
             if(wallet){

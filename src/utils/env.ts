@@ -14,4 +14,4 @@ export const TRADING_CHANNEL = process.env.TRADING_CHANNEL as string;
 export const APTOS_ABI = process.env.APTOS_ABI as string;
 export const MOVEMENT_ABI = process.env.MOVEMENT_ABI as string;
 export const MOVEMENT_SECRET_KEY = process.env.MOVEMENT_SECRET_KEY as string;
-
+export const MOVEMENT_INDEXER_URL = process.env.MOVEMENT_INDEXER_URL as string;

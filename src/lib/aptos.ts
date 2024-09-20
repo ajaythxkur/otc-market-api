@@ -1,5 +1,5 @@
 import { Account, Aptos, AptosConfig, Ed25519PrivateKey, Serializer, Network, NetworkToNetworkName, Ed25519Account, Deserializer } from "@aptos-labs/ts-sdk";
-import { APTOS_SECRET_KEY, MOVEMENT_ABI, APTOS_ABI, MOVEMENT_SECRET_KEY } from "../utils/env";
+import { APTOS_SECRET_KEY, MOVEMENT_ABI, APTOS_ABI, MOVEMENT_SECRET_KEY, MOVEMENT_INDEXER_URL } from "../utils/env";
 import dayjs from "dayjs";
 import _ from "lodash";
 import { INetwork } from "../models/network.models";
@@ -10,7 +10,7 @@ export class AptosPremarket {
     account: Ed25519Account;
     constructor(dbNetwork: INetwork) {
         if(dbNetwork.name === "Movement"){
-            const movementConfig = new AptosConfig({ network: Network.CUSTOM, fullnode: dbNetwork.rpcUrl });
+            const movementConfig = new AptosConfig({ network: Network.CUSTOM, fullnode: dbNetwork.rpcUrl, indexer: MOVEMENT_INDEXER_URL });
             this.aptos = new Aptos(movementConfig);
             this.abi = MOVEMENT_ABI;
             this.account = Account.fromPrivateKey({ privateKey: new Ed25519PrivateKey(MOVEMENT_SECRET_KEY) })
