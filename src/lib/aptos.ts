@@ -144,8 +144,11 @@ export class AptosPremarket {
                     if(coin.token_standard === "v2"){
                         metadata = asset;
                     }
+                } else{
+                    asset = undefined;
                 }
             }
+
             const functionArguments = [
                 token,
                 name,
@@ -158,6 +161,7 @@ export class AptosPremarket {
                 coin_type,
                 metadata
             ];
+            console.log(functionArguments)
             const rawTxn = await this.aptos.transaction.build.simple({
                 sender: this.account.accountAddress,
                 data: {
