@@ -1,64 +1,94 @@
 import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { Wallet } from "../models/wallet.models"
-import { User } from "../models/user.models"
 import { LegendPoints } from "../models/legendPoints.models"
-import { Schema } from "mongoose";
+import { Quest } from "../models/quest.models";
 class QuestController {
-    static async claim8hrPoints(req: Request, res: Response) {
+    static async createQuest(req: Request, res: Response) {
         try {
-            const address = req.params.address;
-            let network = req.query.network;
-            if (!network) {
-                throw new Error("Network not defined")
-            }
-            const wallet = await Wallet.findOne({ address });
-            let userId: Schema.Types.ObjectId | null = null;
-            if (!wallet) {
-                const user = new User();
-                await user.save();
-                let wallet = new Wallet({ address, user: user.id, network });
-                await wallet.save();
-                userId = user.id
-            } else {
-                userId = wallet.user;
-            };
-            if (!userId) {
-                throw new Error("Something went wrong")
-            };
-            const lp = await LegendPoints.findOne({
-                userId
-            });
-            if (!lp) {
-                const newLp = new LegendPoints({ userId, points: 8, lastClaimTimestamp: Date.now() });
-                await newLp.save();
-            } else {
-                if (lp.lastClaimTimestamp && (lp.lastClaimTimestamp + (8 * 60 * 60)) <= Date.now()) {
-                    throw new Error("Claim not available yet")
-                } else {
-                    lp.points = lp.points + 8;
-                    lp.lastClaimTimestamp = Date.now();
-                    await lp.save();
-                }
-            }
-            res.json({ message: "Claim done" })
-
+            const newQuest =  new Quest(req.body);
+            await newQuest.save();
+            res.status(201).json({ message: "success" });
         } catch (error:any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
-    static async getLp(req: Request, res: Response){
+    static async getQuests(req: Request, res: Response){
         try {
-            const address = req.params.address;
-            let wallet = await Wallet.findOne({ address });
-            if(!wallet){
-                return res.json({ data: null })
-            }
-            let lp = await LegendPoints.findOne({ userId: wallet.user }, "_id userId points lastClaimTimestamp");
-            res.json({ data: lp })
+          const quests = await Quest.find();
+          res.json({ data: quests })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
+    static async getQuestById(req: Request, res: Response){
+        try {
+          const quest = await Quest.findById(req.params.id);
+          res.json({ data: quest })
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+    static async updateQuest(req: Request, res: Response){
+        try {
+          const updatedQuest = await Quest.findByIdAndUpdate(req.params.id, req.body, { new: true });
+          if(!updatedQuest){
+            throw new Error("Quest not found")
+          }
+          res.json({ message: "success" })
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+    static async deleteQuest(req: Request, res: Response){
+        try {
+            const deletedQuest = await Quest.findByIdAndDelete(req.params.id);
+            if(!deletedQuest){
+                throw new Error("Quest not found")
+            }
+            res.json({ message: "success" })
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+    static async addProgressToQuest(req: Request, res: Response){
+        try {
+          const { userId, progress } = req.body;
+          const quest = await Quest.findById(req.params.id);
+          if(!quest){
+            throw new Error("Quest not found")
+          }
+          const userProgress = quest.userProgress.find(up => up.userId?.toString() === userId);
+          if(userProgress){
+            userProgress.progress += progress;
+          } else {
+            quest.userProgress.push({ userId, progress });
+          }
+          await quest.save();
+          res.json({ message: "success" })
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+    static async completeQuest(req: Request, res: Response){
+        try {
+            const { userId } = req.body;
+            const quest = await Quest.findById(req.params.id);
+            if(!quest) {
+                throw new Error("Quest not found")
+            }
+            const userProgress = quest.userProgress.find(up => up.userId?.toString() === userId);
+            // if(userProgress && userProgress?.progress >= quest.conditions.reduce((sum, condition)=> sum + condition.ver, 0)){
+            //     quest.status = "ended";
+            //     quest.save();
+            //     res.json({ message: "success"})
+            // } else{
+            //     throw new Error("Quest not yet completed")
+            // }
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
 }
 export default QuestController;

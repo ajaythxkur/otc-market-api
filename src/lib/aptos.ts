@@ -1,4 +1,4 @@
-import { Account, Aptos, AptosConfig, Ed25519PrivateKey, Serializer, Network, NetworkToNetworkName, Ed25519Account, Deserializer } from "@aptos-labs/ts-sdk";
+import { Account, Aptos, AptosConfig, Ed25519PrivateKey, Serializer, Network, NetworkToNetworkName, Ed25519Account, Deserializer, MoveVector, U8 } from "@aptos-labs/ts-sdk";
 import { APTOS_SECRET_KEY, MOVEMENT_ABI, APTOS_ABI, MOVEMENT_SECRET_KEY, MOVEMENT_INDEXER_URL } from "../utils/env";
 import dayjs from "dayjs";
 import _ from "lodash";
@@ -139,13 +139,30 @@ export class AptosPremarket {
                 if(result.length > 0){
                     const coin = result[0];
                     if(coin.token_standard === "v1"){
-                        coin_type = coin.asset_type;
+                       coin_type = coin.asset_type;
                     }
                     if(coin.token_standard === "v2"){
                         metadata = asset;
                     }
                 } else{
                     asset = undefined;
+                }
+            }
+
+            if(coin_type){
+                const rawTxn = await this.aptos.transaction.build.simple({
+                    sender: this.account.accountAddress,
+                    data: {
+                        function: `${this.abi}::premarket_v2::update_token_coin_info`,
+                        typeArguments: [coin_type],
+                        functionArguments: [token],
+                    }
+                });
+    
+                const pendingTxn = await this.aptos.signAndSubmitTransaction({ signer: this.account, transaction: rawTxn });
+                const response = await this.aptos.waitForTransaction({ transactionHash: pendingTxn.hash });
+                if (!response.success) {
+                    throw new Error(response.vm_status)
                 }
             }
 
@@ -158,7 +175,7 @@ export class AptosPremarket {
                 twitter,
                 settle_duration,
                 status,
-                coin_type,
+                undefined, // static cuz we aint using this again
                 metadata
             ];
             console.log(functionArguments)

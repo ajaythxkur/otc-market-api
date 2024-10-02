@@ -8,7 +8,7 @@ import { Network } from "../models/network.models";
 import { Token } from "../models/token.models";
 import { Offer } from "../models/offer.models";
 import { ExToken } from "../models/exToken.models";
-import mongoose, {Schema} from "mongoose";
+import mongoose from "mongoose";
 import { LegendPoints } from "../models/legendPoints.models";
 import jwt from "jsonwebtoken"
 import { JWT_SECRET } from "../utils/env";
@@ -366,6 +366,26 @@ class UserController {
                 select: "_id discordName"
             });
             res.json({ data: points });
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
+    static async questConnection(req: Request, res: Response){
+        try {
+            const { address, network } = req.body
+            let wallet = await Wallet.findOne({ address });
+            if (!wallet) {
+                const newUser = new User();
+                await newUser.save();
+                wallet = new Wallet({ user: newUser.id, network, address });
+                await wallet.save()
+            }
+            const user = await User.findById(wallet.user);
+            if (!user) {
+                throw new Error("Something went wrong")
+            }
+            res.json({ message: "success" });
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }

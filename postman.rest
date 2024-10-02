@@ -188,3 +188,27 @@ GET {{host}}/token/trending?status=ended
 
 ###
 GET {{host}}/token/info/66a35a47a6787242e97fe5ef
+
+###
+POST {{host}}/quest
+Authorization: {{adminSecret}}
+Content-Type: {{contentType}}
+
+{
+    "title": "Season 1",
+    "description": "Degens rise up",
+    "type": "event",
+    "conditions": [
+        {
+            "heading": "Follow us on discord",
+            "description": "Join our <a href='https://discord.com'>Discord</a> server",
+            "verfification_through": "discord",
+            "verfication_ids": [
+                "88938893893"
+            ],
+            "reward": "700"
+        }
+    ],
+    "reward_in": "xp",
+    "status": "active",
+}

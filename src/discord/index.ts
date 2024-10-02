@@ -10,8 +10,12 @@ export const client = new Client({
     ]
 });
 (async () => {
-    await client.login(DISCORD_BOT_TOKEN);
-    client.on("ready", async (c) => {
-        console.log(`[discord]: ${c.user.tag} is ready!!`);
-    })
+    try {
+        await client.login(DISCORD_BOT_TOKEN);
+        client.on("ready", async (c) => {
+            console.log(`[discord]: ${c.user.tag} is ready!!`);
+        })
+    } catch (error: any) {
+        console.log(`[discord err]: ${error.message}`)
+    }
 })()
