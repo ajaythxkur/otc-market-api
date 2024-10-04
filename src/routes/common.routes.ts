@@ -25,4 +25,7 @@ app.use("/user", userRouter);
 import questRouter from "./quest.routes"
 app.use("/quest", questRouter);
 
+import { p2pRouter } from "./p2p/base.routes";
+app.use("/p2p", p2pRouter);
+
 export const appRouter = app;

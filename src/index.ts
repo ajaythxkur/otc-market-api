@@ -22,7 +22,7 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 import { appRouter } from "./routes/common.routes";
-app.use("/app", appRouter)
+app.use("/app", appRouter);
 
 app.listen(port, () => {
     console.log(`[server]: Server is running at http://localhost:${port}`);
