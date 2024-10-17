@@ -224,6 +224,29 @@ class OfferController {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
         }
     }
+
+    static async galxeCheck(req: Request, res: Response) {
+        try {
+            const { address, chain } = req.query;
+            if(!address){
+                throw new Error("Address not found")
+            }
+            const userAddress = address.toString().toLowerCase()
+            const min = 5;
+            const network = await Network.findOne({ name: chain });
+            if(!network){
+                throw new Error("Network not found")
+            }
+            const activeOffersCount = await Offer.countDocuments({ network: network.id, status: "open", userAddress });
+            if(activeOffersCount < min){
+                throw new Error("Task not completed")
+            }
+            return res.json({ data: { is_ok: true }})
+        } catch (error: any) {
+            console.log(`[galxe]: ${error.message}`)
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ data: { is_ok: false } })
+        }
+    }
 }
 
 export default OfferController;

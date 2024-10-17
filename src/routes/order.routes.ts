@@ -14,5 +14,7 @@ orderRouter.get("/get/:id", OrderController.get);
 
 //Premarket routes
 orderRouter.get("/token-order", OrderController.getTokenOrder);
-orderRouter.get('/by-offer/:offer', OrderController.getOrderByOffer)
+orderRouter.get('/by-offer/:offer', OrderController.getOrderByOffer);
+orderRouter.get('/galxe-quest', OrderController.galxeCheck)
+orderRouter.get('/galxe-quest-settle', OrderController.galxeSettleCheck);
 export default orderRouter;
