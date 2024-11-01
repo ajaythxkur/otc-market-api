@@ -30,6 +30,7 @@ const configSchema = new Schema<Config>({
     onChainId: {
         type: String,
         required: [true, "An onchain identifier is required"],
+        unique: false
     },
     txHash: {
         type: String,
