@@ -227,12 +227,12 @@ class OfferController {
 
     static async galxeCheck(req: Request, res: Response) {
         try {
-            const { address, chain } = req.query;
+            const { address, chain, minCount } = req.query;
             if(!address){
                 throw new Error("Address not found")
             }
             const userAddress = address.toString().toLowerCase()
-            const min = 5;
+            const min = Number(minCount);
             const network = await Network.findOne({ name: chain });
             if(!network){
                 throw new Error("Network not found")
