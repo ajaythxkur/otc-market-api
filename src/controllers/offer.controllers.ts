@@ -237,7 +237,7 @@ class OfferController {
             if(!network){
                 throw new Error("Network not found")
             }
-            const activeOffersCount = await Offer.countDocuments({ network: network.id, status: "open", userAddress });
+            const activeOffersCount = await Offer.countDocuments({ network: network.id, userAddress });
             if(activeOffersCount < min){
                 throw new Error("Task not completed")
             }

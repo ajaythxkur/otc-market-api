@@ -245,7 +245,7 @@ class OrderController {
                 throw new Error("Address not found")
             }
             const userAddress = address.toString().toLowerCase()
-            const min = 5;
+            const min = 3;
             const network = await Network.findOne({ name: chain });
             if(!network){
                 throw new Error("Network not found")
