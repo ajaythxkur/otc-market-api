@@ -11,6 +11,7 @@ import { Token } from "../models/token.models";
 import { ExToken } from "../models/exToken.models";
 import { Network } from "../models/network.models";
 import { sendUserEmbed } from "../discord/send-embed";
+import { Config } from "../models/config.models";
 
 async function giveLegendsPoints(points: number, buyer: string, seller: string, network: Schema.Types.ObjectId) {
     let buyerWallet = await Wallet.findOne({ address: buyer });
@@ -246,18 +247,20 @@ class OrderController {
             }
             const userAddress = address.toString().toLowerCase()
             const min = Number(minCount);
-            const network = await Network.findOne({ name: chain });
-            if(!network){
-                throw new Error("Network not found")
-            }
-            const condition: { [key: string]: any } = {
-                network: network.id,
-            }
+            // const network = await Network.findOne({ name: chain });
+            // if(!network){
+            //     throw new Error("Network not found")
+            // }
+            // const config = await Config.findOne({ network });
+            // if(!config){
+            //     throw new Error("Config not found")
+            // }
+            const condition: { [key: string]: any } = {}
             if(type === "buy"){
                 condition.buyer = userAddress;
             }
             if(type === "sell"){
-                condition.seller = userAddress
+                condition.seller = userAddress;
             }
             const count = await Order.countDocuments(condition);
             if(count < min){
