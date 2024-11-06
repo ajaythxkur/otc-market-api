@@ -120,6 +120,23 @@ class UserController {
         }
     }
 
+    static async disconnectDiscord(req: Request, res: Response) {
+        try {
+            const { userId } = req.params;
+            const user = await User.findById(userId);
+            if(!user){
+                throw new Error("Incorrect user id")
+            }
+            user.discordId = null;
+            user.discordName = null;
+            user.discordNotification = false;
+            await user.save();
+            res.json({ message: "success" });
+        } catch (error: any) {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })
+        }
+    }
+
     static async getUserInfo(req: Request, res: Response) {
         try {
             const address = req.params.address;
@@ -191,6 +208,7 @@ class UserController {
 
             const legendPoints = await LegendPoints.findOne(lpCondition);
             let data = {
+                _id: user?.id,
                 vol,
                 volChangePercentage,
                 pendingOrders,
