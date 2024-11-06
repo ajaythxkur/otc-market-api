@@ -200,8 +200,13 @@ class OrderController {
 
     static async get(req: Request, res: Response) {
         try {
+            const { count } = req.query;
+            let limit = 15;
+            if(count) {
+                limit = Number(count);
+            }
             const id = req.params.id;
-            const order = await Order.findById(id).populate("offer");
+            const order = await Order.findById(id).limit(limit).populate("offer");
             if (!order) {
                 throw new Error("Incorrect order id")
             };
@@ -213,8 +218,12 @@ class OrderController {
 
     static async getTokenOrder(req: Request, res: Response) {
         try {
-            const { token } = req.query;
-            const orders = await Order.find({ token }, "_id token buyer seller amount orderType txHash createdAt").populate({
+            const { token, count } = req.query;
+            let limit = 15;
+            if(count){
+                limit = Number(count)
+            }
+            const orders = await Order.find({ token }, "_id token buyer seller amount orderType txHash createdAt").limit(limit).populate({
                 path: "offer",
                 model: "Offer",
                 select: "_id usdtPrice exTokenPrice exToken",
