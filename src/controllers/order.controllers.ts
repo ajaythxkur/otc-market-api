@@ -223,7 +223,7 @@ class OrderController {
             if(count){
                 limit = Number(count)
             }
-            const orders = await Order.find({ token }, "_id token buyer seller amount orderType txHash createdAt").limit(limit).populate({
+            const orders = await Order.find({ token }, "_id token buyer seller amount orderType txHash createdAt").limit(limit).sort({ createdAt: -1 }).populate({
                 path: "offer",
                 model: "Offer",
                 select: "_id usdtPrice exTokenPrice exToken",
