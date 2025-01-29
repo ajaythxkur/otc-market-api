@@ -61,7 +61,7 @@ export async function getMovementPrice(){
         if(!network){
             throw new Error("No network");
         }
-        const response = await axios.get("https://api.binance.com/api/v3/ticker/price?symbol=APTUSDT");
+        const response = await axios.get("https://api.binance.com/api/v3/ticker/price?symbol=MOVEUSDT");
         await ExToken.updateOne({ symbol: "MOVE"}, { pricePerUsdt: response.data.price * Math.pow(10, 6) })
     } catch (error: any) {
         console.log(`[Aptos prices]: fetch failed ${error.message}`)
