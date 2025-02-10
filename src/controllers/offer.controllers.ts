@@ -101,15 +101,19 @@ class OfferController {
     static async getTokenOffer(req: Request, res: Response) {
         try {
             const { token, status, extraStatus } = req.query;
-            let condition: any = {};
+            const offset = parseInt(req.query.offset as string) || 0;
+            const limit = parseInt(req.query.limit as string) || 10;
+            const offerType = req.query.offerType as string || "buy";
+            let condition: any = { };
             if (token) {
                 condition.token = token
             }
             if (status && extraStatus) {
                 condition.$or = [{status},{status:extraStatus}]
             }
-            console.log(condition)
-            const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount status filledAmount offerType isFullMatch userAddress createdAt onChainId").sort({ createdAt: -1 }).populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
+            condition.offerType = offerType;
+            const offers = await Offer.find(condition, "_id token usdtPrice exTokenPrice exToken amount status filledAmount offerType isFullMatch userAddress createdAt onChainId").sort({ createdAt: -1 }).skip(offset).limit(limit).populate({ path: "exToken", model: "ExToken", select: "_id symbol iconUrl tokenAddress" })
+            
             res.json({ data: offers })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

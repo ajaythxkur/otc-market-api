@@ -200,13 +200,8 @@ class OrderController {
 
     static async get(req: Request, res: Response) {
         try {
-            const { count } = req.query;
-            let limit = 15;
-            if(count) {
-                limit = Number(count);
-            }
             const id = req.params.id;
-            const order = await Order.findById(id).limit(limit).populate("offer");
+            const order = await Order.findById(id).populate("offer");
             if (!order) {
                 throw new Error("Incorrect order id")
             };
@@ -218,11 +213,9 @@ class OrderController {
 
     static async getTokenOrder(req: Request, res: Response) {
         try {
-            const { token, count } = req.query;
-            let limit = 15;
-            if(count){
-                limit = Number(count)
-            }
+            const { token } = req.query;
+            const offset = parseInt(req.query.offset as string) || 0;
+            const limit = parseInt(req.query.limit as string) || 10;
             const orders = await Order.find({ token }, "_id token buyer seller amount orderType txHash createdAt").limit(limit).sort({ createdAt: -1 }).populate({
                 path: "offer",
                 model: "Offer",
@@ -232,7 +225,7 @@ class OrderController {
                     model: "ExToken",
                     select: "_id symbol iconUrl"
                 }
-            })
+            }).skip(offset).limit(limit)
             res.json({ data: orders })
         } catch (error: any) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error", details: error.message })

@@ -19,7 +19,7 @@ const port = process.env.PORT || 8080;
 import "./scheduler/exTokenPrices";
 import "./scheduler/exPrices";
 app.get("/", (_req: Request, res: Response) => {
-    res.send("Legends Trade");
+    res.send({status: "Legends Trade is up"});
 });
 
 import { appRouter } from "./routes/common.routes";

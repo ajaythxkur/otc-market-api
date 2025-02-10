@@ -182,6 +182,11 @@ class TokenController {
       const { limit } = req.query;
       const tokens = await Token.aggregate([
         {
+          $match: {
+            status: { $ne: "ended" }
+          }
+        },
+        {
           $limit: limit ? Number(limit) : 6,
         },
         {
